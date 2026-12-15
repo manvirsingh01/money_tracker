@@ -115,6 +115,7 @@ class FinanceStore extends ChangeNotifier {
   Future<void> deleteExpense(Expense e) => repo.deleteExpense(e.id);
   Future<void> restoreExpense(Expense e) => repo.upsertExpense(e);
   Future<void> deleteAllExpenses() => repo.deleteAllExpenses();
+  Future<void> addExpenses(List<Expense> items) => repo.addExpenses(items);
   Future<int> importSample() => importTemplateSample(repo, categories, paymentModes);
 
   Future<void> saveCategory(SpendCategory c) => repo.upsertCategory(c);

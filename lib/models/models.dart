@@ -100,6 +100,7 @@ class Expense {
     required this.type,
     this.notes = '',
     this.createdAt,
+    this.sourceRef,
   });
 
   final String id;
@@ -111,6 +112,10 @@ class Expense {
   final SpendType type;
   final String notes;
   final DateTime? createdAt;
+
+  /// Where an imported expense came from, e.g. `sms:<UPI ref>` or
+  /// `stmt:<ref>`. Used to skip duplicates when importing again.
+  final String? sourceRef;
 
   Expense copyWith({
     DateTime? date,
@@ -131,6 +136,7 @@ class Expense {
         type: type ?? this.type,
         notes: notes ?? this.notes,
         createdAt: createdAt,
+        sourceRef: sourceRef,
       );
 
   Map<String, dynamic> toJson() => {
@@ -143,6 +149,7 @@ class Expense {
         'type': type.label,
         'notes': notes,
         'createdAt': (createdAt ?? DateTime.now()).toIso8601String(),
+        if (sourceRef != null) 'sourceRef': sourceRef,
       };
 
   factory Expense.fromJson(Map<String, dynamic> j) => Expense(
@@ -155,6 +162,7 @@ class Expense {
         type: SpendType.parse(j['type'] as String?),
         notes: j['notes'] as String? ?? '',
         createdAt: DateTime.tryParse(j['createdAt'] as String? ?? ''),
+        sourceRef: j['sourceRef'] as String?,
       );
 }
 
@@ -219,6 +227,7 @@ class AppSettings {
     this.themeMode = 'system',
     this.seedColor = 0xFF6750A4,
     this.designStyle = 'auto',
+    this.onboarded = false,
   });
 
   /// Setup!A21 "Weekly limit".
@@ -236,6 +245,9 @@ class AppSettings {
   /// 'auto' (Material Expressive on Android, Cupertino on iOS) | 'material' | 'cupertino'
   final String designStyle;
 
+  /// True once the first-run setup (salary, split, tour) has been completed.
+  final bool onboarded;
+
   AppSettings copyWith({
     double? weeklyLimit,
     String? currencySymbol,
@@ -244,6 +256,7 @@ class AppSettings {
     String? themeMode,
     int? seedColor,
     String? designStyle,
+    bool? onboarded,
   }) =>
       AppSettings(
         weeklyLimit: weeklyLimit ?? this.weeklyLimit,
@@ -253,6 +266,7 @@ class AppSettings {
         themeMode: themeMode ?? this.themeMode,
         seedColor: seedColor ?? this.seedColor,
         designStyle: designStyle ?? this.designStyle,
+        onboarded: onboarded ?? this.onboarded,
       );
 
   Map<String, dynamic> toJson() => {
@@ -263,6 +277,7 @@ class AppSettings {
         'themeMode': themeMode,
         'seedColor': seedColor,
         'designStyle': designStyle,
+        'onboarded': onboarded,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic>? j) => j == null
@@ -275,6 +290,7 @@ class AppSettings {
           themeMode: j['themeMode'] as String? ?? 'system',
           seedColor: (j['seedColor'] as num?)?.toInt() ?? 0xFF6750A4,
           designStyle: j['designStyle'] as String? ?? 'auto',
+          onboarded: j['onboarded'] as bool? ?? false,
         );
 }
 

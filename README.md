@@ -160,6 +160,13 @@ The release notes are shown in the dialog. Sign every release with the **same ke
 ---
 
 ## Features at a glance
+* **First-run setup and app tour:** asks for your monthly salary, currency, budget split and weekly limit, then walks through each tab. You can run it again from **Setup → Run setup & tour again**.
+* **Import transactions** (Setup → Import transactions):
+  * **Bank SMS auto-sync (Android):** reads UPI, card and bank debit alerts on the phone (covers Paytm, PhonePe and Google Pay payments) and adds them each time the app opens. OTPs, offers, failed payments and money received are ignored.
+  * **Statement import:** CSV or Excel files from Paytm or any bank. The header row is detected automatically.
+  * Every payment is sorted into Need, Want or Saving: first by how you filed that payee before, then by keywords. Fixing a category teaches the app. Payments already added are skipped, even across SMS and statements.
+  * ⚠️ SMS reading (`READ_SMS`) is fine for APKs from GitHub, but Google Play only allows it for default SMS apps. Remove the permission (and the SMS card) before publishing on Play.
+* **What's new:** after an update, a sheet shows the GitHub release notes for the new version, once.
 * Google Sign-In with Firebase Auth, or a local guest mode. Data lives in Firestore under your account, with an offline cache.
 * Add, edit, duplicate and delete expenses, with swipe gestures, Undo, haptics and autocomplete.
 * Categories and payment modes: create, rename, recolour, pick an icon, drag to reorder, and delete safely (existing expenses are moved to another category or mode first).

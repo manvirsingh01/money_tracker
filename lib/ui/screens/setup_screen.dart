@@ -10,7 +10,9 @@ import '../icons.dart';
 import '../../update/update_service.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'import_screen.dart';
 import 'lists_screens.dart';
+import 'onboarding_screen.dart';
 
 /// "Setup" tab of the template: salary per year with the 50/30/20 split,
 /// categories, payment modes, weekly limit + app preferences.
@@ -224,6 +226,13 @@ class SetupScreen extends StatelessWidget {
             Card(
               child: Column(children: [
                 ListTile(
+                  leading: const Icon(Icons.sync_alt_rounded),
+                  title: const Text('Import transactions'),
+                  subtitle: const Text('Bank SMS auto-sync, Paytm or bank statements'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ImportScreen())),
+                ),
+                ListTile(
                   leading: const Icon(Icons.download_rounded),
                   title: const Text('Import template sample data'),
                   subtitle: const Text('289 expenses from the Excel template (Jan-Apr 2026)'),
@@ -240,6 +249,14 @@ class SetupScreen extends StatelessWidget {
                     await Clipboard.setData(ClipboardData(text: _csv(store)));
                     if (context.mounted) toast(context, 'Copied ${store.expenses.length} rows');
                   },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.school_rounded),
+                  title: const Text('Run setup & tour again'),
+                  subtitle: const Text('Re-enter your salary and see how the app works'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (ctx) => OnboardingScreen(onDone: () => Navigator.of(ctx).pop()),
+                  )),
                 ),
                 if (UpdateService.enabled)
                   ListTile(

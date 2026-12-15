@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Needed for Firebase Auth / Firestore sync and Google profile photos -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Bank SMS auto-sync: reads UPI / bank debit alerts on the phone to add expenses.
+         Only requested when you turn the feature on in Setup -> Import transactions. -->
+    <uses-permission android:name="android.permission.READ_SMS" />
     <application
         android:label="Money Tracker"
         android:roundIcon="@mipmap/ic_launcher_round"

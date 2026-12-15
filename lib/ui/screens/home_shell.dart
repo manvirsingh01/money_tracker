@@ -5,10 +5,13 @@ import 'package:provider/provider.dart';
 
 import '../../state/finance_store.dart';
 import '../../state/ui_state.dart';
+import '../../import/importer.dart';
 import '../../update/update_service.dart';
+import '../widgets/common.dart';
 import '../theme.dart';
 import 'dashboard_screen.dart';
 import 'insights_screen.dart';
+import 'onboarding_screen.dart';
 import 'setup_screen.dart';
 import 'transaction_editor.dart';
 import 'transactions_screen.dart';
@@ -18,8 +21,58 @@ class HomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(create: (_) => UiState(), child: const UpdateGate(child: _Shell()));
+    return ChangeNotifierProvider(create: (_) => UiState(), child: const _SmsAutoSync(child: UpdateGate(child: _Shell())));
   }
+}
+
+/// Adds new bank-SMS payments when the app starts and every time it comes
+/// back to the foreground (if auto-sync is on in Setup → Import transactions).
+class _SmsAutoSync extends StatefulWidget {
+  const _SmsAutoSync({required this.child});
+  final Widget child;
+
+  @override
+  State<_SmsAutoSync> createState() => _SmsAutoSyncState();
+}
+
+class _SmsAutoSyncState extends State<_SmsAutoSync> with WidgetsBindingObserver {
+  bool _running = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (SmsSync.supported) Future.delayed(const Duration(seconds: 1), _sync);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && SmsSync.supported) _sync();
+  }
+
+  Future<void> _sync() async {
+    if (_running || !mounted) return;
+    final store = context.read<FinanceStore>();
+    if (!store.ready || !store.settings.onboarded && store.expenses.isEmpty) return;
+    _running = true;
+    try {
+      final n = await SmsSync.syncNew(store);
+      if (n > 0 && mounted) toast(context, 'Added $n new ${n == 1 ? 'payment' : 'payments'} from bank SMS');
+    } catch (_) {
+      // Permission revoked or inbox unreadable: try again next time.
+    } finally {
+      _running = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _Dest {
@@ -46,6 +99,12 @@ class _Shell extends StatelessWidget {
     final store = context.watch<FinanceStore>();
     final ios = isCupertino(context);
     final wide = MediaQuery.sizeOf(context).width >= 840;
+
+    // First run for this account: ask for salary etc. and show the tour.
+    // Accounts that already have expenses (from before this screen existed) skip it.
+    if (store.ready && !store.settings.onboarded && store.expenses.isEmpty) {
+      return const OnboardingScreen();
+    }
 
     final pages = const [DashboardScreen(), TransactionsScreen(), InsightsScreen(), SetupScreen()];
     final body = !store.ready
