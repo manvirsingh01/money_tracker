@@ -2,114 +2,86 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../auth/auth_service.dart';
-import '../theme.dart';
+import '../design/motion.dart';
+import '../design/penny.dart';
+import '../design/tokens.dart';
 import '../widgets/common.dart';
 
-class SignInScreen extends StatefulWidget {
+/// Welcome (§5.1): Penny cheering, "Hi, I'm Penny.", Google or guest.
+class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
-
-  @override
-  State<SignInScreen> createState() => _SignInScreenState();
-}
-
-class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
-
-  @override
-  void dispose() {
-    _spin.dispose();
-    super.dispose();
-  }
-
-  Future<void> _google() async {
-    final err = await context.read<AuthService>().signInWithGoogle();
-    if (err != null && mounted) toast(context, err);
-  }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final ios = isCupertino(context);
+    final t = context.mt;
+
+    Future<void> google() async {
+      final err = await context.read<AuthService>().signInWithGoogle();
+      if (err != null && context.mounted) toast(context, err);
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                children: [
-                  const Spacer(),
-                  // Rotating expressive "cookie" shape behind the logo.
-                  SizedBox(
-                    width: 200,
-                    height: 200,
-                    child: Stack(alignment: Alignment.center, children: [
-                      RotationTransition(
-                        turns: _spin,
-                        child: Container(
-                          width: 190,
-                          height: 190,
-                          decoration: ShapeDecoration(
-                            color: cs.primaryContainer,
-                            shape: const StarBorder(points: 12, innerRadiusRatio: .86, pointRounding: .6, valleyRounding: .4),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 108,
-                        height: 108,
-                        decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(36)),
-                        child: Icon(Icons.account_balance_wallet_rounded, size: 56, color: cs.onPrimary),
-                      ),
-                    ]),
-                  ),
-                  const SizedBox(height: 36),
-                  Text('Money Tracker',
-                      style: t.displaySmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1),
-                      textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Track every rupee with the 50 · 30 · 20 rule.\nNeeds, wants and savings - at a glance.',
-                    style: t.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+              child: Column(children: [
+                const Spacer(),
+                const Pop(delay: Duration(milliseconds: 100), child: Penny(mood: PennyMood.cheer, size: 230)),
+                const SizedBox(height: 18),
+                Rise(
+                  delay: const Duration(milliseconds: 250),
+                  child: Text("Hi, I'm Penny.", style: MtText.welcome(t.ink), textAlign: TextAlign.center),
+                ),
+                const SizedBox(height: 10),
+                Rise(
+                  delay: const Duration(milliseconds: 330),
+                  child: Text(
+                    'I split your salary into Needs, Wants and Savings, and cheer you on as you stick to it.',
+                    style: MtText.bodyLarge(t.muted),
                     textAlign: TextAlign.center,
                   ),
-                  const Spacer(),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 60,
-                    child: FilledButton.icon(
-                      onPressed: auth.busy ? null : _google,
-                      icon: auth.busy
-                          ? SizedBox(width: 24, height: 24, child: ios ? const CircularProgressIndicator.adaptive() : const LoadingIndicator())
-                          : const _GoogleG(),
-                      label: const Text('Continue with Google', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                ),
+                const Spacer(),
+                Rise(
+                  delay: const Duration(milliseconds: 420),
+                  child: MtPress(
+                    semanticLabel: 'Continue with Google',
+                    onTap: auth.busy ? null : google,
+                    child: Container(
+                      height: 58,
+                      decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(29)),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        if (auth.busy)
+                          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: t.bg))
+                        else
+                          const _GoogleG(),
+                        const SizedBox(width: 12),
+                        Text('Continue with Google', style: MtText.button(t.bg).copyWith(fontWeight: FontWeight.w800)),
+                      ]),
                     ),
                   ),
-                  if (!auth.firebaseReady)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        'Google sign-in needs Firebase setup (see README).',
-                        style: t.bodySmall?.copyWith(color: cs.error),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: OutlinedButton(
-                      onPressed: auth.busy ? null : auth.continueAsGuest,
-                      child: const Text('Use without an account', style: TextStyle(fontSize: 16)),
-                    ),
+                ),
+                if (!auth.firebaseReady)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text('Google sign-in needs Firebase setup (see README).',
+                        style: MtText.subtitle(t.coral), textAlign: TextAlign.center),
                   ),
-                  const SizedBox(height: 12),
-                  Text('Guest data stays on this device only.', style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                ],
-              ),
+                const SizedBox(height: 6),
+                Rise(
+                  delay: const Duration(milliseconds: 480),
+                  child: TextButton(
+                    onPressed: auth.busy ? null : auth.continueAsGuest,
+                    style: TextButton.styleFrom(foregroundColor: t.ink, minimumSize: const Size.fromHeight(52)),
+                    child: Text('Try it without an account', style: MtText.label(t.ink)),
+                  ),
+                ),
+                Text('Without an account, your data stays on this phone.', style: MtText.subtitle(t.muted), textAlign: TextAlign.center),
+              ]),
             ),
           ),
         ),

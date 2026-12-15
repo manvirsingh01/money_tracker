@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:money_tracker/app.dart';
 import 'package:money_tracker/auth/auth_service.dart';
 import 'package:money_tracker/state/finance_store.dart';
+import 'package:money_tracker/ui/design/motion.dart';
 import 'package:money_tracker/ui/screens/home_shell.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Renders every tab in guest mode with the template's sample data, on both
-/// the Material Expressive (Android) and Cupertino (iOS) designs.
+/// Renders every tab of the Penny design in guest mode with the template's
+/// sample data, on Android and iOS, and adds an expense with the keypad.
 void main() {
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets('all tabs render on ${platform.name}', (tester) async {
@@ -33,26 +34,52 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(store.expenses.length, 289);
 
-      for (final label in ['Expenses', 'Insights', 'Setup', 'Home']) {
-        await tester.tap(find.text(label).last);
+      expect(find.text('Left to spend'), findsOneWidget);
+
+      Finder nav(String label) => find.byWidgetPredicate((w) => w is MtPress && w.semanticLabel == label);
+
+      Future<void> settle() async {
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pump(const Duration(seconds: 2));
       }
-      // Monthly + calendar views of insights
-      await tester.tap(find.text('Insights').last);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.text('Monthly').first);
-      await tester.pump(const Duration(seconds: 2));
-      await tester.tap(find.text('Calendar').first);
-      await tester.pump(const Duration(seconds: 2));
 
-      // Open the add-expense sheet
-      await tester.tap(find.text('Home').last);
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pump(const Duration(seconds: 1));
+      // Floating nav: Insights, Plan, back Home.
+      await tester.tap(nav('Insights'));
+      await settle();
+      expect(find.text('Week'), findsOneWidget);
+      for (final r in ['Month', 'Year', 'Week']) {
+        await tester.tap(find.text(r));
+        await settle();
+      }
+      await tester.tap(nav('Plan'));
+      await settle();
+      expect(find.text('Your plan'), findsOneWidget);
+      await tester.tap(nav('Home'));
+      await settle();
+
+      // Add an expense with the keypad.
+      final before = store.expenses.length;
+      await tester.tap(nav('Add expense'));
+      await settle();
       expect(find.text('New expense'), findsOneWidget);
+      for (final k in ['4', '5', '0']) {
+        await tester.tap(find.text(k).last);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.textContaining('Save to '));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(store.expenses.length, before + 1);
+      expect(store.expenses.any((e) => e.amount == 450), isTrue);
+      expect(find.text('Saved! Penny updated your plan.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await settle();
+
+      // Today header opens every expense; the old tabs still render as pages.
+      await tester.tap(nav('See all expenses'));
+      await settle();
+      await tester.pageBack();
+      await settle();
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 2));

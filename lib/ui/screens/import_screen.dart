@@ -87,8 +87,8 @@ class _ImportScreenState extends State<ImportScreen> {
         if (!await _explainSms()) return;
         if (!await SmsSync.requestPermission()) {
           if (mounted) {
-            _error('SMS permission was not given. To use auto-sync, allow "SMS" for Money Tracker in '
-                'Android Settings → Apps → Money Tracker → Permissions.');
+            _error('SMS permission was not given. To use auto-sync, allow "SMS" for Penny in '
+                'Android Settings → Apps → Penny → Permissions.');
           }
           return;
         }
@@ -112,7 +112,7 @@ class _ImportScreenState extends State<ImportScreen> {
           title: const Text('Sync payments from bank SMS?'),
           content: const Text(
             'Your bank sends an SMS for every UPI, card and bank payment, including Paytm, PhonePe and Google Pay. '
-            'Money Tracker reads those alerts on this phone and adds each payment as an expense, sorted into '
+            'Penny reads those alerts on this phone and adds each payment as an expense, sorted into '
             'Need, Want or Saving.\n\n'
             'OTPs, personal messages, offers and failed payments are ignored. SMS text never leaves your phone; '
             'only the payments are saved.',

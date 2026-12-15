@@ -6,7 +6,6 @@ import '../../auth/auth_service.dart';
 import '../../models/models.dart';
 import '../../state/finance_store.dart';
 import '../format.dart';
-import '../icons.dart';
 import '../../update/update_service.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -30,7 +29,7 @@ class SetupScreen extends StatelessWidget {
     final user = auth.user;
 
     return AdaptivePage(
-      title: 'Setup',
+      title: 'All settings',
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -69,7 +68,7 @@ class SetupScreen extends StatelessWidget {
               trailing: IconButton.filledTonal(
                 tooltip: 'Add year',
                 icon: const Icon(Icons.add_rounded),
-                onPressed: () => _editYear(context, null),
+                onPressed: () => editYear(context, null),
               ),
               padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
               child: Column(children: [
@@ -87,7 +86,7 @@ class SetupScreen extends StatelessWidget {
                 for (final b in store.yearBudgets)
                   Pressable(
                     scale: .98,
-                    onTap: () => _editYear(context, b),
+                    onTap: () => editYear(context, b),
                     child: Container(
                       margin: const EdgeInsets.symmetric(vertical: 3),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
@@ -142,7 +141,7 @@ class SetupScreen extends StatelessWidget {
                   subtitle: Text(fmt.money(s.weeklyLimit)),
                   trailing: const Icon(Icons.edit_rounded),
                   onTap: () async {
-                    final v = await _askNumber(context, 'Weekly limit', s.weeklyLimit);
+                    final v = await askNumber(context, 'Weekly limit', s.weeklyLimit);
                     if (v != null) store.saveSettings(s.copyWith(weeklyLimit: v));
                   },
                 ),
@@ -152,7 +151,7 @@ class SetupScreen extends StatelessWidget {
                   subtitle: Text('${s.growthRate.toStringAsFixed(1)}% (used to project future years)'),
                   trailing: const Icon(Icons.edit_rounded),
                   onTap: () async {
-                    final v = await _askNumber(context, 'Growth % per year', s.growthRate);
+                    final v = await askNumber(context, 'Growth % per year', s.growthRate);
                     if (v != null) store.saveSettings(s.copyWith(growthRate: v));
                   },
                 ),
@@ -186,38 +185,6 @@ class SetupScreen extends StatelessWidget {
                   selected: {s.themeMode},
                   onSelectionChanged: (v) => store.saveSettings(s.copyWith(themeMode: v.first)),
                 ),
-                const SizedBox(height: 14),
-                Text('Design', style: t.labelLarge),
-                const SizedBox(height: 6),
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'auto', label: Text('Native')),
-                    ButtonSegment(value: 'material', label: Text('Expressive')),
-                    ButtonSegment(value: 'cupertino', label: Text('iOS')),
-                  ],
-                  selected: {s.designStyle},
-                  onSelectionChanged: (v) => store.saveSettings(s.copyWith(designStyle: v.first)),
-                ),
-                const SizedBox(height: 14),
-                Text('Accent colour', style: t.labelLarge),
-                const SizedBox(height: 8),
-                Wrap(spacing: 10, runSpacing: 10, children: [
-                  for (final c in kSwatches)
-                    Pressable(
-                      onTap: () => store.saveSettings(s.copyWith(seedColor: c)),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Color(c),
-                          borderRadius: BorderRadius.circular(s.seedColor == c ? 12 : 20),
-                          border: s.seedColor == c ? Border.all(color: cs.onSurface, width: 3) : null,
-                        ),
-                        child: s.seedColor == c ? const Icon(Icons.check_rounded, color: Colors.white) : null,
-                      ),
-                    ),
-                ]),
               ]),
             ),
             const SizedBox(height: 12),
@@ -328,7 +295,7 @@ class SetupScreen extends StatelessWidget {
     return b.toString();
   }
 
-  Future<void> _editYear(BuildContext context, YearBudget? b) async {
+  static Future<void> editYear(BuildContext context, YearBudget? b) async {
     final store = context.read<FinanceStore>();
     final yearCtl = TextEditingController(text: '${b?.year ?? (store.yearBudgets.isEmpty ? DateTime.now().year : store.yearBudgets.last.year + 1)}');
     final salCtl = TextEditingController(text: b == null || b.projected ? '' : b.salary.toStringAsFixed(0));
@@ -370,7 +337,7 @@ class SetupScreen extends StatelessWidget {
     }
   }
 
-  static Future<double?> _askNumber(BuildContext context, String title, double initial) async {
+  static Future<double?> askNumber(BuildContext context, String title, double initial) async {
     final ctl = TextEditingController(text: initial % 1 == 0 ? initial.toInt().toString() : '$initial');
     final r = await showAdaptiveDialog<bool>(
       context: context,

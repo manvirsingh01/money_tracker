@@ -27,7 +27,7 @@ void main() {
     await tester.pumpWidget(MoneyTrackerApp(auth: auth, prefs: prefs));
     await settle();
     expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text('Welcome to Money Tracker'), findsOneWidget);
+    expect(find.text("Hi, I'm Penny!"), findsOneWidget);
 
     await tester.tap(find.text("Let's set up"));
     await settle();
@@ -53,7 +53,7 @@ void main() {
     await settle();
 
     // Tour: Home tab first, then skip to the end.
-    expect(find.text('Your month at a glance.'), findsOneWidget);
+    expect(find.text('Your month at a glance, with Penny.'), findsOneWidget);
     await tester.tap(find.text('Skip'));
     await settle();
     expect(find.text("You're all set!"), findsOneWidget);

@@ -1,4 +1,4 @@
-# Money Tracker
+# Penny — Money Tracker
 
 A cross-platform (Android + iOS) Flutter app built from the **Finance Tracker Template** Excel sheet.
 It follows the sheet's **50 / 30 / 20 rule** (Needs / Wants / Savings), signs in with **Google**, syncs

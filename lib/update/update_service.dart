@@ -160,7 +160,7 @@ Future<void> showUpdateDialog(BuildContext context, AppUpdate u) {
       icon: const Icon(Icons.system_update_rounded),
       title: Text('Update available · v${u.version}'),
       content: SingleChildScrollView(
-        child: Text(u.notes.isEmpty ? 'A new version of Money Tracker is ready to install.' : u.notes),
+        child: Text(u.notes.isEmpty ? 'A new version of Penny is ready to install.' : u.notes),
       ),
       actions: [
         TextButton(

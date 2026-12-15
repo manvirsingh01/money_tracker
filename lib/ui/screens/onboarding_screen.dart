@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../design/mt_icons.dart';
+import '../design/penny.dart';
 import '../../auth/auth_service.dart';
 import '../../models/models.dart';
 import '../../state/finance_store.dart';
@@ -33,8 +35,8 @@ const _presets = [
 ];
 
 class _Tour {
-  const _Tour(this.icon, this.color, this.title, this.body, this.tips);
-  final IconData icon;
+  const _Tour(this.glyph, this.color, this.title, this.body, this.tips);
+  final MtGlyph glyph;
   final Color color;
   final String title;
   final String body;
@@ -42,26 +44,26 @@ class _Tour {
 }
 
 const _tour = [
-  _Tour(Icons.space_dashboard_rounded, Color(0xFF1B9C6B), 'Home', 'Your month at a glance.', [
-    'Amount left this month and your score out of 10',
-    'Budget vs actual for Needs, Wants and Savings',
-    'Tap the month at the top to look at another month',
+  _Tour(MtGlyph.home, Color(0xFF5B5BF0), 'Home', 'Your month at a glance, with Penny.', [
+    'How much is left to spend, and how many days to go',
+    'Needs, Wants and Savings bars turn coral when one goes over',
+    'Penny cheers when you are on track and worries when you are not',
+    'Tap “Today” to see, search and edit every expense',
   ]),
-  _Tour(Icons.receipt_long_rounded, Color(0xFF4F6BED), 'Expenses', 'Every rupee you spend, day by day.', [
-    'Tap “Add expense” to log one. The type is filled from the category',
-    'Swipe left to delete (with Undo), swipe right to duplicate',
-    'Search and filter by period, category, type or payment mode',
+  _Tour(MtGlyph.plus, Color(0xFFF2994A), 'Add', 'Log a spend in two taps.', [
+    'Tap + and type the amount on the keypad',
+    'Pick a category: it decides if it is a Need, Want or Saving',
+    'Change the date, payment mode or add a note if you like',
   ]),
-  _Tour(Icons.insights_rounded, Color(0xFFE8862A), 'Insights', 'See where the money really goes.', [
-    'Weekly: spend against your weekly limit',
-    'Monthly: daily spend, no-spend days and your score',
-    'Calendar: a heatmap of the whole year. Tap a day to see it',
+  _Tour(MtGlyph.insights, Color(0xFF2EB67D), 'Insights', 'See where the money really goes.', [
+    'Week, Month and Year bar charts',
+    'Weeks over your limit show in coral',
+    'Penny sums up what the numbers mean',
   ]),
-  _Tour(Icons.tune_rounded, Color(0xFF8E5BD9), 'Setup', 'Make the app yours.', [
+  _Tour(MtGlyph.plan, Color(0xFF8E5BD9), 'Plan', 'Make the plan yours.', [
+    'Change your salary, split and weekly limit',
     'Import transactions: auto-add UPI payments from bank SMS, or import a Paytm / bank statement',
-    'Change salary per year and the budget split any time',
-    'Edit categories and payment modes',
-    'Theme, colours, currency and CSV export',
+    'Edit categories and payment modes, switch dark mode',
   ]),
 ];
 
@@ -282,9 +284,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final cs = Theme.of(context).colorScheme;
     return _frame(
       context,
-      icon: IconBadge(icon: Icons.savings_rounded, color: cs.primary, size: 72),
-      title: name == null ? 'Welcome to Money Tracker' : 'Welcome, $name!',
-      subtitle: 'Money Tracker splits your salary into three buckets and shows how well you stick to them.',
+      icon: const Penny(mood: PennyMood.happy, size: 96),
+      title: name == null ? "Hi, I'm Penny!" : 'Hi $name, I\'m Penny!',
+      subtitle: 'I split your salary into three buckets and show you how well you stick to them. Let us set up your plan.',
       children: [
         for (final t in SpendType.values)
           Padding(
@@ -321,7 +323,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       context,
       icon: IconBadge(icon: Icons.payments_rounded, color: cs.primary, size: 64),
       title: "What's your monthly salary?",
-      subtitle: 'Your take-home pay each month, after tax. You can change it later in Setup.',
+      subtitle: 'Your take-home pay each month, after tax. You can change it later in Plan.',
       children: [
         Wrap(spacing: 8, children: [
           for (final c in _currencies)
@@ -454,11 +456,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final cs = Theme.of(context).colorScheme;
     return _frame(
       context,
-      icon: IconBadge(icon: s.icon, color: s.color, size: 72),
+      icon: Container(
+        width: 72,
+        height: 72,
+        decoration: BoxDecoration(color: context.mt.tint(s.color), borderRadius: BorderRadius.circular(24)),
+        alignment: Alignment.center,
+        child: MtIcon(s.glyph, size: 34, color: s.color, stroke: 2.4),
+      ),
       title: s.title,
       subtitle: s.body,
       children: [
-        Text('Tab ${i + 1} of ${_tour.length}', style: TextStyle(color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
+        Text('${i + 1} of ${_tour.length}', style: TextStyle(color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         for (final tip in s.tips)
           Padding(
@@ -481,9 +489,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final b = _budget;
     return _frame(
       context,
-      icon: IconBadge(icon: Icons.celebration_rounded, color: const Color(0xFF1B9C6B), size: 72),
+      icon: const Penny(mood: PennyMood.cheer, size: 96),
       title: "You're all set!",
-      subtitle: 'Here is your plan for this month. Log your first expense from the Home or Expenses tab.',
+      subtitle: 'Here is your plan for this month. Tap + to log your first expense.',
       children: [
         Card(
           margin: EdgeInsets.zero,
@@ -510,7 +518,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-/// A small copy of the bottom navigation bar with one tab highlighted, so the
+/// A small copy of the floating nav bar with one button highlighted, so the
 /// tour shows where each screen lives.
 class _NavPreview extends StatelessWidget {
   const _NavPreview({required this.highlight});
@@ -518,32 +526,37 @@ class _NavPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(color: cs.surfaceContainer, borderRadius: BorderRadius.circular(20)),
-      child: Row(children: [
-        for (var i = 0; i < _tour.length; i++)
-          Expanded(
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 250),
-              opacity: i == highlight ? 1 : .45,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: i == highlight ? cs.secondaryContainer : Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(_tour[i].icon, size: 22),
-                ),
-                const SizedBox(height: 4),
-                Text(_tour[i].title,
-                    style: TextStyle(fontSize: 12, fontWeight: i == highlight ? FontWeight.w700 : FontWeight.w500)),
-              ]),
+    final t = context.mt;
+    final items = [(0, MtGlyph.home), (2, MtGlyph.insights), (3, MtGlyph.plan)];
+    Widget tab(int i, MtGlyph g) => AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          width: 56,
+          height: 48,
+          decoration: BoxDecoration(color: i == highlight ? t.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(24)),
+          alignment: Alignment.center,
+          child: MtIcon(g, color: i == highlight ? t.accentInk : t.muted),
+        );
+    return ExcludeSemantics(
+      child: Container(
+        height: 68,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(color: t.navBg, borderRadius: BorderRadius.circular(34)),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+          for (final (i, g) in items) tab(i, g),
+          AnimatedScale(
+            duration: const Duration(milliseconds: 300),
+            curve: MtMotion.pop,
+            scale: highlight == 1 ? 1.15 : 1,
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: const MtIcon(MtGlyph.plus, size: 26, stroke: 2.6, color: Colors.white),
             ),
           ),
-      ]),
+        ]),
+      ),
     );
   }
 }

@@ -8,6 +8,7 @@ import 'data/firestore_repository.dart';
 import 'data/local_repository.dart';
 import 'models/models.dart';
 import 'state/finance_store.dart';
+import 'state/ui_state.dart';
 import 'ui/screens/home_shell.dart';
 import 'ui/screens/sign_in_screen.dart';
 import 'ui/theme.dart';
@@ -27,11 +28,17 @@ class MoneyTrackerApp extends StatelessWidget {
         if (user == null) {
           return const _ThemedApp(settings: AppSettings(), home: SignInScreen());
         }
-        return ChangeNotifierProvider<FinanceStore>(
+        return MultiProvider(
           key: ValueKey(user.storageKey),
-          create: (_) => FinanceStore(
-            user is GoogleUser ? FirestoreRepository(user.storageKey) : LocalRepository(prefs),
-          ),
+          providers: [
+            ChangeNotifierProvider<FinanceStore>(
+              create: (_) => FinanceStore(
+                user is GoogleUser ? FirestoreRepository(user.storageKey) : LocalRepository(prefs),
+              ),
+            ),
+            // Above the navigator so pushed screens (all expenses, details) share the month.
+            ChangeNotifierProvider<UiState>(create: (_) => UiState()),
+          ],
           child: Consumer<FinanceStore>(
             builder: (_, store, _) => _ThemedApp(settings: store.settings, home: const HomeShell()),
           ),
@@ -48,23 +55,19 @@ class _ThemedApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final platform = switch (settings.designStyle) {
-      'material' => TargetPlatform.android,
-      'cupertino' => TargetPlatform.iOS,
-      _ => defaultTargetPlatform,
-    };
-    final seed = Color(settings.seedColor);
     return MaterialApp(
-      title: 'Money Tracker',
+      title: 'Penny',
       debugShowCheckedModeBanner: false,
       themeMode: switch (settings.themeMode) {
         'light' => ThemeMode.light,
         'dark' => ThemeMode.dark,
         _ => ThemeMode.system,
       },
-      theme: buildTheme(brightness: Brightness.light, seed: seed, platform: platform),
-      darkTheme: buildTheme(brightness: Brightness.dark, seed: seed, platform: platform),
-      themeAnimationDuration: const Duration(milliseconds: 400),
+      theme: buildTheme(brightness: Brightness.light, platform: defaultTargetPlatform),
+      darkTheme: buildTheme(brightness: Brightness.dark, platform: defaultTargetPlatform),
+      // §6.3: all colours cross-fade over .5 s.
+      themeAnimationDuration: const Duration(milliseconds: 500),
+      themeAnimationCurve: Curves.ease,
       home: home,
     );
   }

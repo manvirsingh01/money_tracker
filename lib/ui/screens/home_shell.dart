@@ -1,27 +1,32 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar, CupertinoIcons;
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../import/importer.dart';
 import '../../state/finance_store.dart';
 import '../../state/ui_state.dart';
-import '../../import/importer.dart';
 import '../../update/update_service.dart';
+import '../design/motion.dart';
+import '../design/mt_icons.dart';
+import '../design/penny.dart';
+import '../design/tokens.dart';
 import '../widgets/common.dart';
-import '../theme.dart';
-import 'dashboard_screen.dart';
-import 'insights_screen.dart';
+import 'add_expense_sheet.dart';
+import 'home_screen.dart';
+import 'insights_overview.dart';
 import 'onboarding_screen.dart';
-import 'setup_screen.dart';
-import 'transaction_editor.dart';
-import 'transactions_screen.dart';
+import 'plan_screen.dart';
+import 'shell_scope.dart';
 
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(create: (_) => UiState(), child: const _SmsAutoSync(child: UpdateGate(child: _Shell())));
+    return const _SmsAutoSync(child: UpdateGate(child: _Shell()));
   }
 }
 
@@ -75,30 +80,74 @@ class _SmsAutoSyncState extends State<_SmsAutoSync> with WidgetsBindingObserver 
   Widget build(BuildContext context) => widget.child;
 }
 
-class _Dest {
-  const _Dest(this.label, this.icon, this.selectedIcon, this.iosIcon);
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
-  final IconData iosIcon;
-}
-
-const _dests = [
-  _Dest('Home', Icons.space_dashboard_outlined, Icons.space_dashboard_rounded, CupertinoIcons.house_fill),
-  _Dest('Expenses', Icons.receipt_long_outlined, Icons.receipt_long_rounded, CupertinoIcons.list_bullet),
-  _Dest('Insights', Icons.insights_outlined, Icons.insights_rounded, CupertinoIcons.chart_bar_alt_fill),
-  _Dest('Setup', Icons.tune_outlined, Icons.tune_rounded, CupertinoIcons.slider_horizontal_3),
+const _tabs = [
+  (label: 'Home', glyph: MtGlyph.home),
+  (label: 'Insights', glyph: MtGlyph.insights),
+  (label: 'Plan', glyph: MtGlyph.plan),
 ];
 
-class _Shell extends StatelessWidget {
+class _Shell extends StatefulWidget {
   const _Shell();
+
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> with TickerProviderStateMixin {
+  // Circular reveal of the new background when the theme flips (§6.3).
+  late final AnimationController _reveal = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+  Color _revealColor = Colors.transparent;
+
+  // Save celebration: toast + confetti (§5.3).
+  late final AnimationController _confetti = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+  Timer? _toastTimer;
+  bool _celebrating = false;
+  String? _lastAddedId;
+  int _burst = 0;
+
+  @override
+  void dispose() {
+    _reveal.dispose();
+    _confetti.dispose();
+    _toastTimer?.cancel();
+    super.dispose();
+  }
+
+  void _toggleTheme() {
+    final store = context.read<FinanceStore>();
+    final dark = context.mt.dark;
+    HapticFeedback.lightImpact();
+    if (!reducedMotion(context)) {
+      setState(() => _revealColor = (dark ? MtColors.light : MtColors.darkTheme).bg);
+      _reveal.forward(from: 0);
+    }
+    store.saveSettings(store.settings.copyWith(themeMode: dark ? 'light' : 'dark'));
+  }
+
+  Future<void> _add() async {
+    final e = await showAddExpenseSheet(context);
+    if (e == null || !mounted) return;
+    final ui = context.read<UiState>();
+    ui.goTo(0);
+    ui.setMonth(e.date);
+    HapticFeedback.mediumImpact();
+    _toastTimer?.cancel();
+    setState(() {
+      _lastAddedId = e.id;
+      _celebrating = true;
+      _burst++;
+    });
+    if (!reducedMotion(context)) _confetti.forward(from: 0);
+    _toastTimer = Timer(const Duration(milliseconds: 2600), () {
+      if (mounted) setState(() => _celebrating = false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final ui = context.watch<UiState>();
     final store = context.watch<FinanceStore>();
-    final ios = isCupertino(context);
-    final wide = MediaQuery.sizeOf(context).width >= 840;
+    final t = context.mt;
 
     // First run for this account: ask for salary etc. and show the tour.
     // Accounts that already have expenses (from before this screen existed) skip it.
@@ -106,76 +155,198 @@ class _Shell extends StatelessWidget {
       return const OnboardingScreen();
     }
 
-    final pages = const [DashboardScreen(), TransactionsScreen(), InsightsScreen(), SetupScreen()];
-    final body = !store.ready
-        ? Center(child: ios ? const CircularProgressIndicator.adaptive() : const LoadingIndicator.contained())
-        : AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutCubic,
-            transitionBuilder: (child, a) => FadeTransition(
-              opacity: a,
-              child: ScaleTransition(scale: Tween(begin: .97, end: 1.0).animate(a), child: child),
-            ),
-            child: KeyedSubtree(key: ValueKey(ui.tab), child: pages[ui.tab]),
-          );
+    final tab = ui.tab.clamp(0, _tabs.length - 1);
+    const pages = [HomeScreen(), InsightsOverview(), PlanScreen()];
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final size = MediaQuery.sizeOf(context);
 
-    void select(int i) {
-      HapticFeedback.selectionClick();
-      ui.goTo(i);
-    }
-
-    final fab = (ui.tab <= 1 && store.ready)
-        ? FloatingActionButton.extended(
-            heroTag: 'add',
-            onPressed: () => showExpenseEditor(context),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Add expense'),
-          )
-        : null;
-
-    if (wide && !ios) {
-      return Scaffold(
-        body: Row(children: [
-          NavigationRail(
-            selectedIndex: ui.tab,
-            onDestinationSelected: select,
-            labelType: NavigationRailLabelType.all,
-            leading: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: FloatingActionButton(
-                heroTag: 'rail-add',
-                onPressed: () => showExpenseEditor(context),
-                child: const Icon(Icons.add_rounded),
+    return ShellScope(
+      toggleTheme: _toggleTheme,
+      lastAddedId: _lastAddedId,
+      celebrating: _celebrating,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Stack(children: [
+          // 1. Background (cross-fades with the theme).
+          Positioned.fill(child: AnimatedContainer(duration: const Duration(milliseconds: 500), color: t.bg)),
+          // 2. The new background growing from the theme button.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _reveal,
+                builder: (_, _) => _reveal.isAnimating
+                    ? CustomPaint(painter: _RevealPainter(Curves.easeInOutCubic.transform(_reveal.value), _revealColor))
+                    : const SizedBox.shrink(),
               ),
             ),
-            destinations: [
-              for (final d in _dests)
-                NavigationRailDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: Text(d.label)),
-            ],
           ),
-          Expanded(child: body),
-        ]),
-      );
-    }
-
-    return Scaffold(
-      body: body,
-      floatingActionButton: fab,
-      bottomNavigationBar: ios
-          ? CupertinoTabBar(
-              currentIndex: ui.tab,
-              onTap: select,
-              activeColor: Theme.of(context).colorScheme.primary,
-              items: [for (final d in _dests) BottomNavigationBarItem(icon: Icon(d.iosIcon), label: d.label)],
-            )
-          : NavigationBar(
-              selectedIndex: ui.tab,
-              onDestinationSelected: select,
-              destinations: [
-                for (final d in _dests)
-                  NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),
-              ],
+          // 3. Content.
+          Positioned.fill(
+            child: !store.ready
+                ? Center(child: Penny(mood: PennyMood.sleepy, size: 96))
+                : AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]),
+                  ),
+          ),
+          // Floating nav (§6.1).
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 28 + bottom * .5,
+            child: Rise(child: _NavBar(tab: tab, onSelect: (i) {
+              HapticFeedback.selectionClick();
+              ui.goTo(i);
+            }, onAdd: store.ready ? _add : null)),
+          ),
+          // Confetti.
+          if (_burst > 0)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _confetti,
+                  builder: (_, _) => _confetti.isAnimating
+                      ? CustomPaint(painter: _ConfettiPainter(_confetti.value, _burst, t.confetti, Offset(size.width / 2, size.height - 150 - bottom)))
+                      : const SizedBox.shrink(),
+                ),
+              ),
             ),
+          // Celebration toast.
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 112 + bottom * .5,
+            child: IgnorePointer(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                transitionBuilder: (c, a) => FadeTransition(
+                  opacity: a,
+                  child: SlideTransition(position: Tween(begin: const Offset(0, .4), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: MtMotion.pop)), child: c),
+                ),
+                child: _celebrating
+                    ? Semantics(
+                        key: const ValueKey('toast'),
+                        liveRegion: true,
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(10, 8, 18, 8),
+                          decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(26)),
+                          child: Row(children: [
+                            const Penny(mood: PennyMood.cheer, size: 52),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text('Saved! Penny updated your plan.', style: MtText.rowTitle(t.bg))),
+                          ]),
+                        ),
+                      )
+                    : const SizedBox.shrink(key: ValueKey('none')),
+              ),
+            ),
+          ),
+        ]),
+      ),
     );
   }
+}
+
+class _NavBar extends StatelessWidget {
+  const _NavBar({required this.tab, required this.onSelect, required this.onAdd});
+  final int tab;
+  final ValueChanged<int> onSelect;
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.mt;
+    return Container(
+      height: 68,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(color: t.navBg, borderRadius: BorderRadius.circular(34)),
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+        for (var i = 0; i < _tabs.length; i++)
+          Semantics(
+            selected: i == tab,
+            child: MtPress(
+              semanticLabel: _tabs[i].label,
+              onTap: () => onSelect(i),
+              child: Tooltip(
+                message: _tabs[i].label,
+                excludeFromSemantics: true,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: MtMotion.pop,
+                  width: 56,
+                  height: 48,
+                  decoration: BoxDecoration(color: i == tab ? t.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(24)),
+                  alignment: Alignment.center,
+                  child: MtIcon(_tabs[i].glyph, size: 24, color: i == tab ? t.accentInk : t.muted),
+                ),
+              ),
+            ),
+          ),
+        MtPress(
+          semanticLabel: 'Add expense',
+          haptic: true,
+          onTap: onAdd,
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
+            alignment: Alignment.center,
+            child: const MtIcon(MtGlyph.plus, size: 26, stroke: 2.6, color: Colors.white),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _RevealPainter extends CustomPainter {
+  _RevealPainter(this.p, this.color);
+  final double p;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Grows from the theme button (top-right) until it covers the screen, then fades into the new theme.
+    final origin = Offset(size.width - 46, 80);
+    final r = math.sqrt(origin.dx * origin.dx + size.height * size.height) * p;
+    final fade = p < .8 ? 1.0 : (1 - p) / .2;
+    canvas.drawCircle(origin, r, Paint()..color = color.withValues(alpha: color.a * fade));
+  }
+
+  @override
+  bool shouldRepaint(_RevealPainter o) => o.p != p || o.color != color;
+}
+
+/// 14 pieces burst up and out from above the Add button, then fall and fade.
+class _ConfettiPainter extends CustomPainter {
+  _ConfettiPainter(this.t, this.seed, this.colors, this.origin);
+  final double t;
+  final int seed;
+  final List<Color> colors;
+  final Offset origin;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rnd = math.Random(seed);
+    final e = MtMotion.confetti.transform(t);
+    for (var i = 0; i < 14; i++) {
+      final angle = -math.pi / 2 + (rnd.nextDouble() - .5) * math.pi * .9;
+      final dist = 120 + rnd.nextDouble() * 140;
+      final spin = (rnd.nextDouble() - .5) * 10;
+      final pos = origin + Offset(math.cos(angle) * dist * e, math.sin(angle) * dist * e + 160 * t * t);
+      final paint = Paint()..color = colors[i % colors.length].withValues(alpha: (1 - t * t).clamp(0, 1));
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(spin * t);
+      if (i.isEven) {
+        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-4, -7, 8, 14), const Radius.circular(2)), paint);
+      } else {
+        canvas.drawCircle(Offset.zero, 5, paint);
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ConfettiPainter o) => o.t != t;
 }
