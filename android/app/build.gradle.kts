@@ -78,10 +78,17 @@ flutter {
     source = "../.."
 }
 
+configurations.all {
+    exclude(group = "com.google.mlkit", module = "text-recognition")
+}
+
 dependencies {
     // Ask Penny: Gemini Nano on the phone through AICore (Android 8+).
     implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    // Receipt OCR: the Play-services build of ML Kit text recognition (same
+    // API, still on the phone) instead of the 11 MB bundled engine.
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     // App lock: local_auth needs an AppCompat theme on Android 8 and below.
     implementation("androidx.appcompat:appcompat:1.7.0")
 }
