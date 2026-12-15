@@ -57,7 +57,7 @@ void main() {
       expect(find.text('Calendar'), findsOneWidget);
       final now = DateTime.now();
       final monthTile = find.byWidgetPredicate((w) =>
-          w is MtPress && (w.semanticLabel ?? '').startsWith('${Fmt.monthShort.format(now)} ${now.year},'));
+          w is MtPress && (w.semanticLabel ?? '').startsWith('This month, ${Fmt.monthShort.format(now)} ${now.year},'));
       await tester.scrollUntilVisible(monthTile, 300, scrollable: find.byType(Scrollable).first);
       // Centre it so the floating nav bar doesn't cover the tap.
       await tester.runAsync(() => Scrollable.ensureVisible(tester.element(monthTile), alignment: .5));
