@@ -1,0 +1,2603 @@
+[
+{
+"date": "2026-01-01",
+"description": "Uber late night - NYE",
+"category": "Life Infrastructure",
+"amount": 450.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "NYE cab home"
+},
+{
+"date": "2026-01-01",
+"description": "Brunch out with friends",
+"category": "Lifestyle Enjoyment",
+"amount": 950.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "New year brunch"
+},
+{
+"date": "2026-01-01",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 380.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Too tired to cook"
+},
+{
+"date": "2026-01-02",
+"description": "House Rent",
+"category": "Life Infrastructure",
+"amount": 12000.0,
+"paymentMode": "Bank Transfer",
+"type": "Need",
+"notes": "Monthly rent"
+},
+{
+"date": "2026-01-02",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 1600.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly stock"
+},
+{
+"date": "2026-01-02",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 320.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Office lunch"
+},
+{
+"date": "2026-01-02",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Evening chai"
+},
+{
+"date": "2026-01-03",
+"description": "Myntra sale - clothes",
+"category": "Lifestyle Enjoyment",
+"amount": 3200.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "New year sale haul"
+},
+{
+"date": "2026-01-03",
+"description": "Movie + popcorn",
+"category": "Lifestyle Enjoyment",
+"amount": 800.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Weekend movie"
+},
+{
+"date": "2026-01-03",
+"description": "Dinner out - Barbeque Nation",
+"category": "Lifestyle Enjoyment",
+"amount": 1100.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Saturday dinner"
+},
+{
+"date": "2026-01-03",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Mall + movie"
+},
+{
+"date": "2026-01-04",
+"description": "Zomato brunch",
+"category": "Lifestyle Enjoyment",
+"amount": 550.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Lazy Sunday"
+},
+{
+"date": "2026-01-04",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 420.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quick essentials"
+},
+{
+"date": "2026-01-04",
+"description": "Amazon - Bluetooth speaker",
+"category": "Lifestyle Enjoyment",
+"amount": 1800.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Impulse buy"
+},
+{
+"date": "2026-01-05",
+"description": "Metro Card Recharge",
+"category": "Life Infrastructure",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly commute"
+},
+{
+"date": "2026-01-05",
+"description": "Mobile Recharge",
+"category": "Life Infrastructure",
+"amount": 299.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Airtel plan"
+},
+{
+"date": "2026-01-05",
+"description": "Coffee - Starbucks",
+"category": "Lifestyle Enjoyment",
+"amount": 380.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Monday blues"
+},
+{
+"date": "2026-01-05",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 290.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Tired after work"
+},
+{
+"date": "2026-01-06",
+"description": "Gym Membership",
+"category": "Performance & Growth",
+"amount": 1500.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Monthly gym"
+},
+{
+"date": "2026-01-06",
+"description": "Uber to office",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Running late"
+},
+{
+"date": "2026-01-06",
+"description": "Lunch canteen",
+"category": "Lifestyle Enjoyment",
+"amount": 130.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Office lunch"
+},
+{
+"date": "2026-01-07",
+"description": "Netflix",
+"category": "Lifestyle Enjoyment",
+"amount": 199.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-01-07",
+"description": "Spotify",
+"category": "Lifestyle Enjoyment",
+"amount": 119.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-01-07",
+"description": "Zepto snacks",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Chips, drinks"
+},
+{
+"date": "2026-01-07",
+"description": "Auto rickshaw",
+"category": "Life Infrastructure",
+"amount": 60.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Short ride"
+},
+{
+"date": "2026-01-08",
+"description": "Electricity Bill",
+"category": "Life Infrastructure",
+"amount": 1400.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Jan bill"
+},
+{
+"date": "2026-01-08",
+"description": "Drinks with friends",
+"category": "Lifestyle Enjoyment",
+"amount": 1600.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Thursday night out"
+},
+{
+"date": "2026-01-08",
+"description": "Uber late night",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Cab home"
+},
+{
+"date": "2026-01-09",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 800.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike fuel"
+},
+{
+"date": "2026-01-09",
+"description": "Pizza Hut dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 650.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "TGIF"
+},
+{
+"date": "2026-01-09",
+"description": "Chai + samosa",
+"category": "Lifestyle Enjoyment",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Office snack"
+},
+{
+"date": "2026-01-10",
+"description": "Shopping - Nike shoes",
+"category": "Lifestyle Enjoyment",
+"amount": 4500.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "New kicks"
+},
+{
+"date": "2026-01-10",
+"description": "Zomato dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 700.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Korean food"
+},
+{
+"date": "2026-01-10",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Shopping trip"
+},
+{
+"date": "2026-01-11",
+"description": "Groceries - DMart",
+"category": "Life Infrastructure",
+"amount": 1100.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Weekly buy"
+},
+{
+"date": "2026-01-11",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Lazy day"
+},
+{
+"date": "2026-01-11",
+"description": "Ice cream",
+"category": "Lifestyle Enjoyment",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Baskin Robbins"
+},
+{
+"date": "2026-01-12",
+"description": "Uber to office",
+"category": "Life Infrastructure",
+"amount": 180.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late again"
+},
+{
+"date": "2026-01-12",
+"description": "Lunch with colleague",
+"category": "Relationships & Generosity",
+"amount": 450.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Treat lunch"
+},
+{
+"date": "2026-01-13",
+"description": "Internet Bill",
+"category": "Life Infrastructure",
+"amount": 799.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Broadband"
+},
+{
+"date": "2026-01-13",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Morning chai"
+},
+{
+"date": "2026-01-13",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Butter chicken"
+},
+{
+"date": "2026-01-14",
+"description": "Water Bill",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quarterly"
+},
+{
+"date": "2026-01-14",
+"description": "Amazon - Gaming mouse",
+"category": "Lifestyle Enjoyment",
+"amount": 900.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Impulse"
+},
+{
+"date": "2026-01-14",
+"description": "Street food",
+"category": "Lifestyle Enjoyment",
+"amount": 120.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Pani puri"
+},
+{
+"date": "2026-01-15",
+"description": "SIP - Mutual Fund",
+"category": "Future Me",
+"amount": 2000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Skipped last 2 months, partial this month"
+},
+{
+"date": "2026-01-15",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 380.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Milk bread eggs"
+},
+{
+"date": "2026-01-15",
+"description": "Dinner out",
+"category": "Lifestyle Enjoyment",
+"amount": 800.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Midweek treat"
+},
+{
+"date": "2026-01-16",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 220.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-01-16",
+"description": "Drinks + karaoke",
+"category": "Lifestyle Enjoyment",
+"amount": 1400.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Friday night"
+},
+{
+"date": "2026-01-17",
+"description": "Brunch cafe",
+"category": "Lifestyle Enjoyment",
+"amount": 750.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Weekend brunch"
+},
+{
+"date": "2026-01-17",
+"description": "Flipkart - Earbuds",
+"category": "Lifestyle Enjoyment",
+"amount": 1200.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Lost old ones"
+},
+{
+"date": "2026-01-17",
+"description": "Zomato dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 480.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Biryani"
+},
+{
+"date": "2026-01-18",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 900.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Restock"
+},
+{
+"date": "2026-01-18",
+"description": "Cooking gas",
+"category": "Life Infrastructure",
+"amount": 900.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Cylinder refill"
+},
+{
+"date": "2026-01-18",
+"description": "Swiggy ice cream",
+"category": "Lifestyle Enjoyment",
+"amount": 180.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Dessert craving"
+},
+{
+"date": "2026-01-19",
+"description": "Auto to metro",
+"category": "Life Infrastructure",
+"amount": 40.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-01-19",
+"description": "Chai + vada pav",
+"category": "Lifestyle Enjoyment",
+"amount": 60.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Lunch"
+},
+{
+"date": "2026-01-20",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 190.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Rain day"
+},
+{
+"date": "2026-01-20",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 260.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Office order"
+},
+{
+"date": "2026-01-21",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 320.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quick run"
+},
+{
+"date": "2026-01-21",
+"description": "Haircut + grooming",
+"category": "Lifestyle Enjoyment",
+"amount": 500.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Salon visit"
+},
+{
+"date": "2026-01-22",
+"description": "Team dinner",
+"category": "Relationships & Generosity",
+"amount": 600.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Office team"
+},
+{
+"date": "2026-01-22",
+"description": "Uber home",
+"category": "Life Infrastructure",
+"amount": 250.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late night"
+},
+{
+"date": "2026-01-23",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 700.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike fuel"
+},
+{
+"date": "2026-01-23",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 340.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Chinese food"
+},
+{
+"date": "2026-01-24",
+"description": "Concert tickets",
+"category": "Lifestyle Enjoyment",
+"amount": 1500.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Weekend plan"
+},
+{
+"date": "2026-01-24",
+"description": "Dinner out post concert",
+"category": "Lifestyle Enjoyment",
+"amount": 900.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Late dinner"
+},
+{
+"date": "2026-01-24",
+"description": "Uber",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Concert venue"
+},
+{
+"date": "2026-01-25",
+"description": "Groceries - DMart",
+"category": "Life Infrastructure",
+"amount": 800.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Weekly buy"
+},
+{
+"date": "2026-01-25",
+"description": "Laundry",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Dry cleaning"
+},
+{
+"date": "2026-01-26",
+"description": "Brunch out",
+"category": "Lifestyle Enjoyment",
+"amount": 650.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Holiday brunch"
+},
+{
+"date": "2026-01-26",
+"description": "Shopping - jacket",
+"category": "Lifestyle Enjoyment",
+"amount": 1800.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Winter sale"
+},
+{
+"date": "2026-01-27",
+"description": "Metro recharge",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Top up"
+},
+{
+"date": "2026-01-27",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Chai break"
+},
+{
+"date": "2026-01-28",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 290.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Essentials"
+},
+{
+"date": "2026-01-28",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 230.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Dal makhani"
+},
+{
+"date": "2026-01-29",
+"description": "Medicine",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Cold meds"
+},
+{
+"date": "2026-01-29",
+"description": "Auto",
+"category": "Life Infrastructure",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Short ride"
+},
+{
+"date": "2026-01-30",
+"description": "Uber",
+"category": "Life Infrastructure",
+"amount": 170.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-01-30",
+"description": "Canteen lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 120.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Office"
+},
+{
+"date": "2026-01-31",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Month end"
+},
+{
+"date": "2026-01-31",
+"description": "Paan + chai",
+"category": "Lifestyle Enjoyment",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Night walk"
+},
+{
+"date": "2026-02-01",
+"description": "House Rent",
+"category": "Life Infrastructure",
+"amount": 12000.0,
+"paymentMode": "Bank Transfer",
+"type": "Need",
+"notes": "Monthly rent"
+},
+{
+"date": "2026-02-01",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 1500.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly stock"
+},
+{
+"date": "2026-02-01",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Morning chai"
+},
+{
+"date": "2026-02-02",
+"description": "Metro Card Recharge",
+"category": "Life Infrastructure",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly pass"
+},
+{
+"date": "2026-02-02",
+"description": "Mobile Recharge",
+"category": "Life Infrastructure",
+"amount": 299.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Airtel plan"
+},
+{
+"date": "2026-02-02",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Office order"
+},
+{
+"date": "2026-02-03",
+"description": "Gym Membership",
+"category": "Performance & Growth",
+"amount": 1500.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Monthly gym"
+},
+{
+"date": "2026-02-03",
+"description": "Uber to office",
+"category": "Life Infrastructure",
+"amount": 180.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late start"
+},
+{
+"date": "2026-02-03",
+"description": "Chai + samosa",
+"category": "Lifestyle Enjoyment",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Snack break"
+},
+{
+"date": "2026-02-04",
+"description": "Netflix",
+"category": "Lifestyle Enjoyment",
+"amount": 199.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-02-04",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 380.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Fruits veggies"
+},
+{
+"date": "2026-02-04",
+"description": "Canteen lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 120.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Office"
+},
+{
+"date": "2026-02-05",
+"description": "Electricity Bill",
+"category": "Life Infrastructure",
+"amount": 1300.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Feb bill"
+},
+{
+"date": "2026-02-05",
+"description": "Dinner with college friends",
+"category": "Relationships & Generosity",
+"amount": 1100.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Reunion dinner"
+},
+{
+"date": "2026-02-05",
+"description": "Uber home",
+"category": "Life Infrastructure",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late cab"
+},
+{
+"date": "2026-02-06",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 800.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike fuel"
+},
+{
+"date": "2026-02-06",
+"description": "Coffee - Third Wave",
+"category": "Lifestyle Enjoyment",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Friday coffee"
+},
+{
+"date": "2026-02-06",
+"description": "Zomato dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 450.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Pizza night"
+},
+{
+"date": "2026-02-07",
+"description": "SIP - Mutual Fund",
+"category": "Future Me",
+"amount": 3000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Trying to be better"
+},
+{
+"date": "2026-02-07",
+"description": "Movie tickets + snacks",
+"category": "Lifestyle Enjoyment",
+"amount": 850.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Weekend movie"
+},
+{
+"date": "2026-02-07",
+"description": "Shopping - t-shirts",
+"category": "Lifestyle Enjoyment",
+"amount": 1500.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Zara sale"
+},
+{
+"date": "2026-02-07",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Mall trip"
+},
+{
+"date": "2026-02-08",
+"description": "Groceries - DMart",
+"category": "Life Infrastructure",
+"amount": 1100.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Weekly buy"
+},
+{
+"date": "2026-02-08",
+"description": "Brunch out",
+"category": "Lifestyle Enjoyment",
+"amount": 600.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Sunday brunch"
+},
+{
+"date": "2026-02-08",
+"description": "Laundry",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Dry cleaning"
+},
+{
+"date": "2026-02-09",
+"description": "Auto to metro",
+"category": "Life Infrastructure",
+"amount": 40.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-02-09",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 250.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Chole bhature"
+},
+{
+"date": "2026-02-09",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Evening chai"
+},
+{
+"date": "2026-02-10",
+"description": "Internet Bill",
+"category": "Life Infrastructure",
+"amount": 799.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Broadband"
+},
+{
+"date": "2026-02-10",
+"description": "Books - Amazon",
+"category": "Performance & Growth",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Psychology of Money"
+},
+{
+"date": "2026-02-10",
+"description": "Uber",
+"category": "Life Infrastructure",
+"amount": 170.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-02-11",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 290.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quick run"
+},
+{
+"date": "2026-02-11",
+"description": "Lunch treat for intern",
+"category": "Relationships & Generosity",
+"amount": 400.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Team bonding"
+},
+{
+"date": "2026-02-12",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 320.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Thai food"
+},
+{
+"date": "2026-02-12",
+"description": "Medicine",
+"category": "Life Infrastructure",
+"amount": 250.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Vitamins"
+},
+{
+"date": "2026-02-12",
+"description": "Spotify",
+"category": "Lifestyle Enjoyment",
+"amount": 119.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-02-13",
+"description": "Valentine gift - perfume",
+"category": "Relationships & Generosity",
+"amount": 2200.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Gift for partner"
+},
+{
+"date": "2026-02-13",
+"description": "Flowers",
+"category": "Relationships & Generosity",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Roses"
+},
+{
+"date": "2026-02-13",
+"description": "Haircut",
+"category": "Lifestyle Enjoyment",
+"amount": 300.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Grooming"
+},
+{
+"date": "2026-02-14",
+"description": "Valentine dinner - fancy restaurant",
+"category": "Relationships & Generosity",
+"amount": 3500.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Date night"
+},
+{
+"date": "2026-02-14",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 400.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "To and from restaurant"
+},
+{
+"date": "2026-02-14",
+"description": "Dessert",
+"category": "Lifestyle Enjoyment",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Cake stop"
+},
+{
+"date": "2026-02-15",
+"description": "FD Deposit",
+"category": "Future Me",
+"amount": 2000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Quarterly FD - smaller this time"
+},
+{
+"date": "2026-02-15",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 850.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Restock"
+},
+{
+"date": "2026-02-15",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Lazy Sunday"
+},
+{
+"date": "2026-02-16",
+"description": "Water Bill",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quarterly"
+},
+{
+"date": "2026-02-16",
+"description": "Chai + vada pav",
+"category": "Lifestyle Enjoyment",
+"amount": 60.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Snack"
+},
+{
+"date": "2026-02-17",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-02-17",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 270.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Paneer tikka"
+},
+{
+"date": "2026-02-18",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Essentials"
+},
+{
+"date": "2026-02-18",
+"description": "Auto rides",
+"category": "Life Infrastructure",
+"amount": 80.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Short trips"
+},
+{
+"date": "2026-02-19",
+"description": "Team treat",
+"category": "Relationships & Generosity",
+"amount": 600.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Project ship"
+},
+{
+"date": "2026-02-19",
+"description": "Paan",
+"category": "Lifestyle Enjoyment",
+"amount": 40.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "After dinner"
+},
+{
+"date": "2026-02-20",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 700.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike fuel"
+},
+{
+"date": "2026-02-20",
+"description": "Dinner out",
+"category": "Lifestyle Enjoyment",
+"amount": 800.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Friday treat"
+},
+{
+"date": "2026-02-21",
+"description": "Cafe with friends",
+"category": "Lifestyle Enjoyment",
+"amount": 400.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Saturday chill"
+},
+{
+"date": "2026-02-21",
+"description": "Amazon - Phone charger",
+"category": "Life Infrastructure",
+"amount": 500.0,
+"paymentMode": "Credit Card",
+"type": "Need",
+"notes": "Old one broke"
+},
+{
+"date": "2026-02-22",
+"description": "Groceries - DMart",
+"category": "Life Infrastructure",
+"amount": 950.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Weekly buy"
+},
+{
+"date": "2026-02-22",
+"description": "Cooking gas",
+"category": "Life Infrastructure",
+"amount": 900.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Cylinder refill"
+},
+{
+"date": "2026-02-23",
+"description": "Metro recharge",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Top up"
+},
+{
+"date": "2026-02-23",
+"description": "Coffee Starbucks",
+"category": "Lifestyle Enjoyment",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Monday coffee"
+},
+{
+"date": "2026-02-24",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 240.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Quick bite"
+},
+{
+"date": "2026-02-24",
+"description": "Uber",
+"category": "Life Infrastructure",
+"amount": 160.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late meeting"
+},
+{
+"date": "2026-02-25",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Milk curd bread"
+},
+{
+"date": "2026-02-25",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Chai break"
+},
+{
+"date": "2026-02-26",
+"description": "Drinks with old friends",
+"category": "Lifestyle Enjoyment",
+"amount": 1200.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Thursday night"
+},
+{
+"date": "2026-02-26",
+"description": "Uber late night",
+"category": "Life Infrastructure",
+"amount": 320.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Cab home"
+},
+{
+"date": "2026-02-27",
+"description": "Zomato dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 400.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Friday order"
+},
+{
+"date": "2026-02-27",
+"description": "Parking",
+"category": "Life Infrastructure",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Office parking"
+},
+{
+"date": "2026-02-28",
+"description": "Groceries",
+"category": "Life Infrastructure",
+"amount": 600.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Month end stock"
+},
+{
+"date": "2026-02-28",
+"description": "Swiggy dessert",
+"category": "Lifestyle Enjoyment",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Cheesecake"
+},
+{
+"date": "2026-02-28",
+"description": "Auto",
+"category": "Life Infrastructure",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Short ride"
+},
+{
+"date": "2026-03-01",
+"description": "House Rent",
+"category": "Life Infrastructure",
+"amount": 12000.0,
+"paymentMode": "Bank Transfer",
+"type": "Need",
+"notes": "Monthly rent"
+},
+{
+"date": "2026-03-01",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 1800.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly grocery stock"
+},
+{
+"date": "2026-03-01",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Morning chai"
+},
+{
+"date": "2026-03-01",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Biryani"
+},
+{
+"date": "2026-03-02",
+"description": "Metro Card Recharge",
+"category": "Life Infrastructure",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly commute"
+},
+{
+"date": "2026-03-02",
+"description": "Mobile Recharge",
+"category": "Life Infrastructure",
+"amount": 299.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Airtel plan"
+},
+{
+"date": "2026-03-02",
+"description": "Chai + samosa",
+"category": "Lifestyle Enjoyment",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Office break"
+},
+{
+"date": "2026-03-03",
+"description": "Gym Membership",
+"category": "Performance & Growth",
+"amount": 1500.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Monthly gym"
+},
+{
+"date": "2026-03-03",
+"description": "Uber to office",
+"category": "Life Infrastructure",
+"amount": 180.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late for meeting"
+},
+{
+"date": "2026-03-03",
+"description": "Zepto snacks",
+"category": "Life Infrastructure",
+"amount": 320.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Chips, biscuits, juice"
+},
+{
+"date": "2026-03-04",
+"description": "Netflix Subscription",
+"category": "Lifestyle Enjoyment",
+"amount": 199.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-03-04",
+"description": "Lunch canteen",
+"category": "Lifestyle Enjoyment",
+"amount": 120.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Office lunch"
+},
+{
+"date": "2026-03-04",
+"description": "Auto rickshaw",
+"category": "Life Infrastructure",
+"amount": 60.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Metro to office"
+},
+{
+"date": "2026-03-05",
+"description": "Dinner with friends",
+"category": "Relationships & Generosity",
+"amount": 1200.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Birthday dinner for Rahul"
+},
+{
+"date": "2026-03-05",
+"description": "Uber back home",
+"category": "Life Infrastructure",
+"amount": 220.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late night cab"
+},
+{
+"date": "2026-03-05",
+"description": "Tea + biscuits",
+"category": "Lifestyle Enjoyment",
+"amount": 40.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Evening snack"
+},
+{
+"date": "2026-03-06",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 650.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Fruits and veggies"
+},
+{
+"date": "2026-03-06",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 800.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike fuel"
+},
+{
+"date": "2026-03-06",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 450.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Pizza night"
+},
+{
+"date": "2026-03-07",
+"description": "SIP - Mutual Fund",
+"category": "Future Me",
+"amount": 5000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Monthly SIP"
+},
+{
+"date": "2026-03-07",
+"description": "Movie tickets",
+"category": "Lifestyle Enjoyment",
+"amount": 600.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Weekend movie"
+},
+{
+"date": "2026-03-07",
+"description": "Popcorn + drinks",
+"category": "Lifestyle Enjoyment",
+"amount": 350.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "At the theater"
+},
+{
+"date": "2026-03-07",
+"description": "Zomato dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 550.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Post movie dinner"
+},
+{
+"date": "2026-03-07",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "To and from mall"
+},
+{
+"date": "2026-03-08",
+"description": "Electricity Bill",
+"category": "Life Infrastructure",
+"amount": 1400.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "March bill"
+},
+{
+"date": "2026-03-08",
+"description": "Brunch out",
+"category": "Lifestyle Enjoyment",
+"amount": 750.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Sunday brunch"
+},
+{
+"date": "2026-03-08",
+"description": "Groceries - DMart",
+"category": "Life Infrastructure",
+"amount": 1200.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Weekly bulk buy"
+},
+{
+"date": "2026-03-09",
+"description": "Coffee - Starbucks",
+"category": "Lifestyle Enjoyment",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Monday motivation"
+},
+{
+"date": "2026-03-09",
+"description": "Auto to metro",
+"category": "Life Infrastructure",
+"amount": 40.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-03-10",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 190.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Rain day cab"
+},
+{
+"date": "2026-03-10",
+"description": "Online Course - Udemy",
+"category": "Performance & Growth",
+"amount": 499.0,
+"paymentMode": "Credit Card",
+"type": "Need",
+"notes": "Python course"
+},
+{
+"date": "2026-03-10",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Evening chai"
+},
+{
+"date": "2026-03-11",
+"description": "Lunch with colleague",
+"category": "Relationships & Generosity",
+"amount": 400.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Team lunch"
+},
+{
+"date": "2026-03-11",
+"description": "Amazon - Phone case",
+"category": "Lifestyle Enjoyment",
+"amount": 299.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "New case"
+},
+{
+"date": "2026-03-12",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 480.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Milk, bread, eggs"
+},
+{
+"date": "2026-03-12",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Office lunch"
+},
+{
+"date": "2026-03-12",
+"description": "Medicine",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Cold medicine"
+},
+{
+"date": "2026-03-13",
+"description": "Drinks with friends",
+"category": "Relationships & Generosity",
+"amount": 1500.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Friday night out"
+},
+{
+"date": "2026-03-13",
+"description": "Uber late night",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Cab home"
+},
+{
+"date": "2026-03-13",
+"description": "Street food",
+"category": "Lifestyle Enjoyment",
+"amount": 150.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Momos + golgappa"
+},
+{
+"date": "2026-03-14",
+"description": "Gift for mom",
+"category": "Relationships & Generosity",
+"amount": 2000.0,
+"paymentMode": "Debit Card",
+"type": "Want",
+"notes": "Birthday gift"
+},
+{
+"date": "2026-03-14",
+"description": "Cake",
+"category": "Relationships & Generosity",
+"amount": 600.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Birthday cake"
+},
+{
+"date": "2026-03-14",
+"description": "Family dinner out",
+"category": "Relationships & Generosity",
+"amount": 2500.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Mom birthday dinner"
+},
+{
+"date": "2026-03-14",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 250.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "To restaurant and back"
+},
+{
+"date": "2026-03-15",
+"description": "FD Deposit",
+"category": "Future Me",
+"amount": 3000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Quarterly FD"
+},
+{
+"date": "2026-03-15",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 950.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Weekly restock"
+},
+{
+"date": "2026-03-15",
+"description": "Laundry",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Dry cleaning"
+},
+{
+"date": "2026-03-16",
+"description": "Water Bill",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quarterly"
+},
+{
+"date": "2026-03-16",
+"description": "Chai + vada pav",
+"category": "Lifestyle Enjoyment",
+"amount": 60.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Lunch snack"
+},
+{
+"date": "2026-03-16",
+"description": "Metro recharge",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Top up"
+},
+{
+"date": "2026-03-17",
+"description": "Swiggy orders",
+"category": "Lifestyle Enjoyment",
+"amount": 380.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Lunch delivery"
+},
+{
+"date": "2026-03-17",
+"description": "Books - Flipkart",
+"category": "Performance & Growth",
+"amount": 450.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Atomic Habits"
+},
+{
+"date": "2026-03-18",
+"description": "Haircut",
+"category": "Lifestyle Enjoyment",
+"amount": 300.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Monthly trim"
+},
+{
+"date": "2026-03-18",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 290.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quick essentials"
+},
+{
+"date": "2026-03-18",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Chai break"
+},
+{
+"date": "2026-03-19",
+"description": "Amazon - Headphones",
+"category": "Lifestyle Enjoyment",
+"amount": 1500.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Replacement buds"
+},
+{
+"date": "2026-03-19",
+"description": "Lunch - office canteen",
+"category": "Lifestyle Enjoyment",
+"amount": 110.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Thali"
+},
+{
+"date": "2026-03-20",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 700.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike fuel"
+},
+{
+"date": "2026-03-20",
+"description": "Dinner out",
+"category": "Lifestyle Enjoyment",
+"amount": 900.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Friday treat"
+},
+{
+"date": "2026-03-20",
+"description": "Parking",
+"category": "Life Infrastructure",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Mall parking"
+},
+{
+"date": "2026-03-20",
+"description": "Ice cream",
+"category": "Lifestyle Enjoyment",
+"amount": 150.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Baskin Robbins"
+},
+{
+"date": "2026-03-21",
+"description": "Charity donation",
+"category": "Relationships & Generosity",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Monthly donation"
+},
+{
+"date": "2026-03-21",
+"description": "Shopping - clothes",
+"category": "Lifestyle Enjoyment",
+"amount": 2200.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "New shirt + jeans"
+},
+{
+"date": "2026-03-21",
+"description": "Cafe with friends",
+"category": "Lifestyle Enjoyment",
+"amount": 450.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Third Wave Coffee"
+},
+{
+"date": "2026-03-21",
+"description": "Auto rides",
+"category": "Life Infrastructure",
+"amount": 120.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Market trip"
+},
+{
+"date": "2026-03-22",
+"description": "PPF Contribution",
+"category": "Future Me",
+"amount": 2000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Monthly PPF"
+},
+{
+"date": "2026-03-22",
+"description": "Groceries - DMart",
+"category": "Life Infrastructure",
+"amount": 1100.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Weekly buy"
+},
+{
+"date": "2026-03-22",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 320.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Lazy Sunday dinner"
+},
+{
+"date": "2026-03-23",
+"description": "Uber to office",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Running late"
+},
+{
+"date": "2026-03-23",
+"description": "Chai + sandwich",
+"category": "Lifestyle Enjoyment",
+"amount": 80.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Evening snack"
+},
+{
+"date": "2026-03-24",
+"description": "Internet Bill",
+"category": "Life Infrastructure",
+"amount": 799.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Broadband monthly"
+},
+{
+"date": "2026-03-24",
+"description": "Zepto groceries",
+"category": "Life Infrastructure",
+"amount": 350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Milk, curd, bread"
+},
+{
+"date": "2026-03-24",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 250.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Butter chicken"
+},
+{
+"date": "2026-03-25",
+"description": "Spotify",
+"category": "Lifestyle Enjoyment",
+"amount": 119.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-03-25",
+"description": "Auto + metro",
+"category": "Life Infrastructure",
+"amount": 80.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-03-26",
+"description": "Team treat",
+"category": "Relationships & Generosity",
+"amount": 800.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Project completion"
+},
+{
+"date": "2026-03-26",
+"description": "Uber home",
+"category": "Life Infrastructure",
+"amount": 170.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Late evening"
+},
+{
+"date": "2026-03-26",
+"description": "Paan",
+"category": "Lifestyle Enjoyment",
+"amount": 40.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "After dinner"
+},
+{
+"date": "2026-03-27",
+"description": "Dinner out",
+"category": "Lifestyle Enjoyment",
+"amount": 1100.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Korean BBQ"
+},
+{
+"date": "2026-03-27",
+"description": "Dessert",
+"category": "Lifestyle Enjoyment",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Theobroma"
+},
+{
+"date": "2026-03-27",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Friday night cab"
+},
+{
+"date": "2026-03-28",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 1400.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly restock big"
+},
+{
+"date": "2026-03-28",
+"description": "Salon",
+"category": "Lifestyle Enjoyment",
+"amount": 500.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Facial + cleanup"
+},
+{
+"date": "2026-03-28",
+"description": "Zomato brunch",
+"category": "Lifestyle Enjoyment",
+"amount": 650.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Weekend brunch order"
+},
+{
+"date": "2026-03-28",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 500.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike top up"
+},
+{
+"date": "2026-03-29",
+"description": "Cooking gas",
+"category": "Life Infrastructure",
+"amount": 900.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Cylinder refill"
+},
+{
+"date": "2026-03-29",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 250.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quick needs"
+},
+{
+"date": "2026-03-29",
+"description": "Street food outing",
+"category": "Lifestyle Enjoyment",
+"amount": 350.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Chaat + kulfi"
+},
+{
+"date": "2026-03-30",
+"description": "Medicine refill",
+"category": "Life Infrastructure",
+"amount": 450.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Monthly meds"
+},
+{
+"date": "2026-03-30",
+"description": "Uber",
+"category": "Life Infrastructure",
+"amount": 150.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-03-30",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Morning chai"
+},
+{
+"date": "2026-03-31",
+"description": "Electricity deposit",
+"category": "Life Infrastructure",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Security deposit"
+},
+{
+"date": "2026-03-31",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 380.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Month end treat"
+},
+{
+"date": "2026-03-31",
+"description": "Auto",
+"category": "Life Infrastructure",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Short ride"
+},
+{
+"date": "2026-04-01",
+"description": "House Rent",
+"category": "Life Infrastructure",
+"amount": 12000.0,
+"paymentMode": "Bank Transfer",
+"type": "Need",
+"notes": "Monthly rent"
+},
+{
+"date": "2026-04-01",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 1700.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly stock"
+},
+{
+"date": "2026-04-01",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Morning chai"
+},
+{
+"date": "2026-04-01",
+"description": "Canteen lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 120.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Office"
+},
+{
+"date": "2026-04-02",
+"description": "Metro Card Recharge",
+"category": "Life Infrastructure",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monthly pass"
+},
+{
+"date": "2026-04-02",
+"description": "Mobile Recharge",
+"category": "Life Infrastructure",
+"amount": 299.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Airtel plan"
+},
+{
+"date": "2026-04-02",
+"description": "Swiggy dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Quick dinner"
+},
+{
+"date": "2026-04-03",
+"description": "Gym Membership",
+"category": "Performance & Growth",
+"amount": 1500.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Monthly gym"
+},
+{
+"date": "2026-04-03",
+"description": "Coffee - Third Wave",
+"category": "Lifestyle Enjoyment",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Friday coffee"
+},
+{
+"date": "2026-04-03",
+"description": "Zomato dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 400.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Friday night"
+},
+{
+"date": "2026-04-04",
+"description": "SIP - Mutual Fund",
+"category": "Future Me",
+"amount": 5000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Monthly SIP on time"
+},
+{
+"date": "2026-04-04",
+"description": "Groceries - DMart",
+"category": "Life Infrastructure",
+"amount": 1100.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Weekly buy"
+},
+{
+"date": "2026-04-04",
+"description": "Cafe with friends",
+"category": "Lifestyle Enjoyment",
+"amount": 380.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Saturday hangout"
+},
+{
+"date": "2026-04-04",
+"description": "Auto rides",
+"category": "Life Infrastructure",
+"amount": 100.0,
+"paymentMode": "Cash",
+"type": "Need",
+"notes": "Market trip"
+},
+{
+"date": "2026-04-05",
+"description": "Netflix",
+"category": "Lifestyle Enjoyment",
+"amount": 199.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-04-05",
+"description": "Spotify",
+"category": "Lifestyle Enjoyment",
+"amount": 119.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Monthly sub"
+},
+{
+"date": "2026-04-05",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 250.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Lazy Sunday"
+},
+{
+"date": "2026-04-05",
+"description": "Laundry",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Dry cleaning"
+},
+{
+"date": "2026-04-06",
+"description": "Electricity Bill",
+"category": "Life Infrastructure",
+"amount": 1350.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "April bill"
+},
+{
+"date": "2026-04-06",
+"description": "Uber to office",
+"category": "Life Infrastructure",
+"amount": 180.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Monday rush"
+},
+{
+"date": "2026-04-06",
+"description": "Chai + samosa",
+"category": "Lifestyle Enjoyment",
+"amount": 50.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Break time"
+},
+{
+"date": "2026-04-07",
+"description": "Petrol",
+"category": "Life Infrastructure",
+"amount": 750.0,
+"paymentMode": "Debit Card",
+"type": "Need",
+"notes": "Bike fuel"
+},
+{
+"date": "2026-04-07",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 380.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Fruits veggies"
+},
+{
+"date": "2026-04-07",
+"description": "Canteen lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 130.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Thali"
+},
+{
+"date": "2026-04-08",
+"description": "Internet Bill",
+"category": "Life Infrastructure",
+"amount": 799.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Broadband"
+},
+{
+"date": "2026-04-08",
+"description": "Dinner with colleague",
+"category": "Relationships & Generosity",
+"amount": 500.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Farewell dinner"
+},
+{
+"date": "2026-04-08",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Evening chai"
+},
+{
+"date": "2026-04-09",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 200.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Commute"
+},
+{
+"date": "2026-04-09",
+"description": "Swiggy lunch",
+"category": "Lifestyle Enjoyment",
+"amount": 220.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Office order"
+},
+{
+"date": "2026-04-10",
+"description": "PPF Contribution",
+"category": "Future Me",
+"amount": 2000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Monthly PPF"
+},
+{
+"date": "2026-04-10",
+"description": "Dinner out",
+"category": "Lifestyle Enjoyment",
+"amount": 750.0,
+"paymentMode": "Credit Card",
+"type": "Want",
+"notes": "Friday dinner"
+},
+{
+"date": "2026-04-10",
+"description": "Uber",
+"category": "Life Infrastructure",
+"amount": 250.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Cab home"
+},
+{
+"date": "2026-04-11",
+"description": "Groceries - BigBasket",
+"category": "Life Infrastructure",
+"amount": 900.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Restock"
+},
+{
+"date": "2026-04-11",
+"description": "Movie + snacks",
+"category": "Lifestyle Enjoyment",
+"amount": 700.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Weekend movie"
+},
+{
+"date": "2026-04-11",
+"description": "Zomato dinner",
+"category": "Lifestyle Enjoyment",
+"amount": 450.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Post movie food"
+},
+{
+"date": "2026-04-11",
+"description": "Uber rides",
+"category": "Life Infrastructure",
+"amount": 280.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Mall trip"
+},
+{
+"date": "2026-04-12",
+"description": "FD Deposit",
+"category": "Future Me",
+"amount": 3000.0,
+"paymentMode": "Bank Transfer",
+"type": "Saving",
+"notes": "Quarterly FD"
+},
+{
+"date": "2026-04-12",
+"description": "Brunch out",
+"category": "Lifestyle Enjoyment",
+"amount": 600.0,
+"paymentMode": "UPI",
+"type": "Want",
+"notes": "Sunday brunch"
+},
+{
+"date": "2026-04-12",
+"description": "Groceries - Zepto",
+"category": "Life Infrastructure",
+"amount": 300.0,
+"paymentMode": "UPI",
+"type": "Need",
+"notes": "Quick essentials"
+},
+{
+"date": "2026-04-12",
+"description": "Chai tapri",
+"category": "Lifestyle Enjoyment",
+"amount": 30.0,
+"paymentMode": "Cash",
+"type": "Want",
+"notes": "Evening chai"
+}
+]
