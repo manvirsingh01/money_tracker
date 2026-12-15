@@ -111,8 +111,17 @@ class MainActivity : FlutterActivity() {
             if (c.moveToFirst()) c.getString(0)?.substringAfterLast('/')?.take(200) else null
         }
 
+    private var ai: OnDeviceAiPlugin? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        ai?.dispose()
+        ai = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        ai = OnDeviceAiPlugin(flutterEngine.dartExecutor.binaryMessenger)
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "money_tracker/share").also { ch ->
             ch.setMethodCallHandler { call, result ->
                 when (call.method) {

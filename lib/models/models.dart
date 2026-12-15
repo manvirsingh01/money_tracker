@@ -1,4 +1,7 @@
 import '../logic/validation.dart';
+import 'savings_plan.dart';
+
+export 'savings_plan.dart';
 
 // Core data models. They mirror the columns of the original Excel template:
 //  * Setup tab               -> YearPlan, SpendCategory, PaymentMode, AppSettings
@@ -241,6 +244,8 @@ class AppSettings {
     this.seedColor = 0xFF6750A4,
     this.designStyle = 'auto',
     this.onboarded = false,
+    this.plan,
+    this.aiModel = true,
   });
 
   /// Setup!A21 "Weekly limit".
@@ -261,6 +266,13 @@ class AppSettings {
   /// True once the first-run setup (salary, split, tour) has been completed.
   final bool onboarded;
 
+  /// The savings plan applied from Ask Penny, if any.
+  final SavingsPlan? plan;
+
+  /// Let Ask Penny use the phone's built-in AI model when it has one
+  /// (Gemini Nano). Off = the instant rule-based mode only.
+  final bool aiModel;
+
   AppSettings copyWith({
     double? weeklyLimit,
     String? currencySymbol,
@@ -270,6 +282,9 @@ class AppSettings {
     int? seedColor,
     String? designStyle,
     bool? onboarded,
+    SavingsPlan? plan,
+    bool clearPlan = false,
+    bool? aiModel,
   }) =>
       AppSettings(
         weeklyLimit: weeklyLimit ?? this.weeklyLimit,
@@ -280,6 +295,8 @@ class AppSettings {
         seedColor: seedColor ?? this.seedColor,
         designStyle: designStyle ?? this.designStyle,
         onboarded: onboarded ?? this.onboarded,
+        plan: clearPlan ? null : (plan ?? this.plan),
+        aiModel: aiModel ?? this.aiModel,
       );
 
   Map<String, dynamic> toJson() => {
@@ -291,6 +308,8 @@ class AppSettings {
         'seedColor': seedColor,
         'designStyle': designStyle,
         'onboarded': onboarded,
+        'plan': plan?.toJson(), // always written: Firestore merges nested maps
+        'aiModel': aiModel,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic>? j) => j == null
@@ -304,6 +323,8 @@ class AppSettings {
           seedColor: _int(j['seedColor'], 0xFF6750A4),
           designStyle: _str(j['designStyle'], 'auto'),
           onboarded: j['onboarded'] is bool ? j['onboarded'] as bool : false,
+          plan: SavingsPlan.fromJson(j['plan']),
+          aiModel: j['aiModel'] is bool ? j['aiModel'] as bool : true,
         );
 
   /// False for values the app can't store or chart (security audit #1, #2).
@@ -314,7 +335,8 @@ class AppSettings {
       growthRate.isFinite &&
       growthRate >= 0 &&
       growthRate <= 100 &&
-      split.isValid;
+      split.isValid &&
+      (plan == null || plan!.isValid);
 }
 
 // ------------------------------------------------- safe JSON readers

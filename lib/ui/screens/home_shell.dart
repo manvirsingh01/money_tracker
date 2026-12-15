@@ -16,6 +16,7 @@ import '../design/penny.dart';
 import '../design/tokens.dart';
 import '../widgets/common.dart';
 import 'add_expense_sheet.dart';
+import 'assistant_screen.dart';
 import 'home_screen.dart';
 import 'import_screen.dart' show reviewImported;
 import 'insights_overview.dart';
@@ -258,18 +259,39 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
                 ? _Loading(store: store)
                 : AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
-                    child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]),
+                    // Tablets, foldables and landscape: keep a readable column.
+                    child: KeyedSubtree(
+                      key: ValueKey(tab),
+                      child: Center(
+                        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: pages[tab]),
+                      ),
+                    ),
                   ),
           ),
           // Floating nav (§6.1).
           Positioned(
-            left: 24,
-            right: 24,
+            left: 0,
+            right: 0,
             bottom: 28 + bottom * .5,
-            child: Rise(child: _NavBar(tab: tab, onSelect: (i) {
-              HapticFeedback.selectionClick();
-              ui.goTo(i);
-            }, onAdd: store.ready ? _add : null)),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Rise(
+                    child: _NavBar(
+                      tab: tab,
+                      onSelect: (i) {
+                        HapticFeedback.selectionClick();
+                        ui.goTo(i);
+                      },
+                      onAsk: store.ready ? () => openAssistant(context) : null,
+                      onAdd: store.ready ? _add : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
           // Confetti.
           if (_burst > 0)
@@ -285,8 +307,8 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
             ),
           // Celebration toast.
           Positioned(
-            left: 24,
-            right: 24,
+            left: math.max(24, (size.width - 480) / 2 + 24),
+            right: math.max(24, (size.width - 480) / 2 + 24),
             bottom: 112 + bottom * .5,
             child: IgnorePointer(
               child: AnimatedSwitcher(
@@ -320,14 +342,17 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
 }
 
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.tab, required this.onSelect, required this.onAdd});
+  const _NavBar({required this.tab, required this.onSelect, required this.onAsk, required this.onAdd});
   final int tab;
   final ValueChanged<int> onSelect;
+  final VoidCallback? onAsk;
   final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
     final t = context.mt;
+    // Narrow phones (and large text): slightly tighter buttons.
+    final compact = MediaQuery.sizeOf(context).width < 360;
     return Container(
       height: 68,
       padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -345,7 +370,7 @@ class _NavBar extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   curve: MtMotion.pop,
-                  width: 56,
+                  width: compact ? 48 : 56,
                   height: 48,
                   decoration: BoxDecoration(color: i == tab ? t.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(24)),
                   alignment: Alignment.center,
@@ -355,15 +380,34 @@ class _NavBar extends StatelessWidget {
             ),
           ),
         MtPress(
+          semanticLabel: 'Ask Penny',
+          onTap: onAsk,
+          child: Tooltip(
+            message: 'Ask Penny',
+            excludeFromSemantics: true,
+            child: Container(
+              width: compact ? 48 : 56,
+              height: 48,
+              decoration: BoxDecoration(color: t.tint(t.accent), borderRadius: BorderRadius.circular(24)),
+              alignment: Alignment.center,
+              child: MtIcon(MtGlyph.ask, size: 24, color: t.accent),
+            ),
+          ),
+        ),
+        MtPress(
           semanticLabel: 'Add expense',
           haptic: true,
           onTap: onAdd,
-          child: Container(
+          // Long-press + to tell Penny instead.
+          child: GestureDetector(
+            onLongPress: onAsk,
+            child: Container(
             width: 56,
             height: 56,
             decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: const MtIcon(MtGlyph.plus, size: 26, stroke: 2.6, color: Colors.white),
+            ),
           ),
         ),
       ]),

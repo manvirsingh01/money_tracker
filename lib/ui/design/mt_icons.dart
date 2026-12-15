@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The line icons from the design (§6.1, §5.2, §5.3), drawn in a 24 × 24
 /// box with round caps and joins.
-enum MtGlyph { home, insights, plan, plus, close, moon, sun }
+enum MtGlyph { home, insights, plan, ask, plus, close, moon, sun }
 
 class MtIcon extends StatelessWidget {
   const MtIcon(this.glyph, {super.key, this.size = 24, this.color, this.stroke = 2});
@@ -76,6 +76,26 @@ class _GlyphPainter extends CustomPainter {
           ..arcToPoint(const Offset(21.8, 10), radius: const Radius.circular(10))
           ..lineTo(14, 10)
           ..close();
+      case MtGlyph.ask:
+        // A speech bubble with typing dots: "Ask Penny".
+        path
+          ..moveTo(5, 4)
+          ..lineTo(19, 4)
+          ..arcToPoint(const Offset(21, 6), radius: const Radius.circular(2))
+          ..lineTo(21, 15)
+          ..arcToPoint(const Offset(19, 17), radius: const Radius.circular(2))
+          ..lineTo(10, 17)
+          ..lineTo(6, 20.5)
+          ..lineTo(6, 17)
+          ..lineTo(5, 17)
+          ..arcToPoint(const Offset(3, 15), radius: const Radius.circular(2))
+          ..lineTo(3, 6)
+          ..arcToPoint(const Offset(5, 4), radius: const Radius.circular(2))
+          ..close()
+          // typing dots
+          ..addOval(Rect.fromCircle(center: const Offset(8.2, 10.5), radius: .35))
+          ..addOval(Rect.fromCircle(center: const Offset(12, 10.5), radius: .35))
+          ..addOval(Rect.fromCircle(center: const Offset(15.8, 10.5), radius: .35));
       case MtGlyph.plus:
         path
           ..moveTo(12, 5)

@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- Ask Penny's Gemini Nano libraries need Android 8; the app still installs
+         on older phones, where OnDeviceAiPlugin reports "unavailable". -->
+    <uses-sdk tools:overrideLibrary="com.google.mlkit.genai.prompt,com.google.mlkit.genai.common,com.google.mlkit.genai.schema,com.google.mlkit.genai.schema.compiler" />
     <!-- Needed for Firebase Auth / Firestore sync and Google profile photos -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- flutter_secure_storage adds these for optional biometric locks; Penny

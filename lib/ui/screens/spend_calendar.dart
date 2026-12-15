@@ -87,22 +87,30 @@ class _SpendCalendarState extends State<SpendCalendar> {
       const SizedBox(height: 12),
       LayoutBuilder(builder: (context, c) {
         const gap = 10.0;
-        final cols = c.maxWidth > 560 ? 4 : 3;
+        // Newest first: the running month leads (shown large), then earlier
+        // months behind it. Months that haven't started yet aren't shown.
+        final last = _year == now.year ? now.month : 12;
+        final months = [for (var m = last; m >= 1; m--) m];
+        final cols = c.maxWidth > 900 ? 5 : (c.maxWidth > 560 ? 4 : 3);
         final w = (c.maxWidth - gap * (cols - 1)) / cols;
-        return Wrap(spacing: gap, runSpacing: gap, children: [
-          for (var m = 1; m <= 12; m++)
-            SizedBox(
-              width: w,
-              child: _MonthTile(
-                month: DateTime(_year, m),
-                total: totals[m],
-                symbol: sym,
-                heat: heat,
-                color: color,
-                isCurrent: _year == now.year && m == now.month,
-                isFuture: DateTime(_year, m).isAfter(DateTime(now.year, now.month)),
-              ),
-            ),
+        Widget tile(int m, {bool big = false}) => _MonthTile(
+              month: DateTime(_year, m),
+              total: totals[m],
+              symbol: sym,
+              heat: heat,
+              color: color,
+              isCurrent: _year == now.year && m == now.month,
+              big: big,
+            );
+        final leadBig = _year == now.year;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (leadBig) ...[
+            Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: tile(months.first, big: true))),
+            const SizedBox(height: gap),
+          ],
+          Wrap(spacing: gap, runSpacing: gap, children: [
+            for (final m in leadBig ? months.skip(1) : months) SizedBox(width: w, child: tile(m)),
+          ]),
         ]);
       }),
       const SizedBox(height: 12),
@@ -134,7 +142,7 @@ class _MonthTile extends StatelessWidget {
     required this.heat,
     required this.color,
     required this.isCurrent,
-    required this.isFuture,
+    this.big = false,
   });
   final DateTime month;
   final double total;
@@ -142,7 +150,7 @@ class _MonthTile extends StatelessWidget {
   final Map<DateTime, double> heat;
   final Color Function(double) color;
   final bool isCurrent;
-  final bool isFuture;
+  final bool big;
 
   @override
   Widget build(BuildContext context) {
@@ -151,17 +159,15 @@ class _MonthTile extends StatelessWidget {
     final days = DateTime(month.year, month.month + 1, 0).day;
     final lead = month.weekday - 1; // Monday first
     return MtPress(
-      semanticLabel: isFuture ? null : '$name ${month.year}, ${shortMoney(symbol, total)} spent. Open month',
-      onTap: isFuture
-          ? null
-          : () {
-              HapticFeedback.selectionClick();
-              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MonthDetailScreen(month: month)));
-            },
+      semanticLabel: '${isCurrent ? 'This month, ' : ''}$name ${month.year}, ${shortMoney(symbol, total)} spent. Open month',
+      onTap: () {
+        HapticFeedback.selectionClick();
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MonthDetailScreen(month: month)));
+      },
       child: Opacity(
-        opacity: isFuture ? .45 : 1,
+        opacity: 1,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+          padding: EdgeInsets.all(big ? 16 : 10),
           decoration: BoxDecoration(
             color: t.surface,
             borderRadius: BorderRadius.circular(18),
@@ -169,12 +175,15 @@ class _MonthTile extends StatelessWidget {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(name, style: MtText.bodyBold(isCurrent ? t.accent : t.ink))),
+              Expanded(
+                child: Text(big ? '${Fmt.month.format(month)} · now' : name,
+                    style: big ? MtText.section(t.accent) : MtText.bodyBold(isCurrent ? t.accent : t.ink)),
+              ),
               if (total > 0)
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(shortMoney(symbol, total), style: MtText.barValue(t.muted)),
+                    child: Text(shortMoney(symbol, total), style: big ? MtText.tileAmount(t.ink) : MtText.barValue(t.muted)),
                   ),
                 ),
             ]),

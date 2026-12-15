@@ -11,6 +11,8 @@ import '../design/penny.dart';
 import '../design/tokens.dart';
 import '../format.dart';
 import '../widgets/common.dart';
+import '../widgets/plan_progress_card.dart';
+import 'assistant_screen.dart';
 import 'profile_screen.dart';
 import 'shell_scope.dart';
 import 'transaction_editor.dart';
@@ -217,6 +219,30 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 10),
+
+        // Ask Penny.
+        Rise(
+          delay: const Duration(milliseconds: 330),
+          child: MtPress(
+            semanticLabel: 'Ask Penny: log a spend or ask about your money',
+            onTap: () => openAssistant(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              decoration: BoxDecoration(
+                color: t.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: t.track),
+              ),
+              child: Row(children: [
+                MtIcon(MtGlyph.ask, size: 22, color: t.accent),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Ask Penny… "spent 120 on lunch"', style: MtText.body(t.muted), overflow: TextOverflow.ellipsis)),
+                Icon(Icons.chevron_right_rounded, color: t.muted),
+              ]),
+            ),
+          ),
+        ),
         const SizedBox(height: 24),
 
         // Buckets.
@@ -226,6 +252,12 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 14),
         bucket(SpendType.saving, 'Savings', 2),
         const SizedBox(height: 28),
+
+        // Applied savings plan.
+        if (store.settings.plan case final plan? when plan.activeOn(isCurrent ? today : ui.month)) ...[
+          Rise(delay: const Duration(milliseconds: 380), child: PlanProgressCard(plan: plan)),
+          const SizedBox(height: 28),
+        ],
 
         // Today.
         Rise(

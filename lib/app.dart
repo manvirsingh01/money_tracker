@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ai/assistant.dart';
 import 'auth/auth_service.dart';
 import 'data/firestore_repository.dart';
 import 'data/local_cipher.dart';
@@ -40,6 +41,8 @@ class MoneyTrackerApp extends StatelessWidget {
                 user is GoogleUser ? FirestoreRepository(user.storageKey) : LocalRepository(prefs, cipher: cipher),
               ),
             ),
+            // Ask Penny's chat: per account, in memory only.
+            ChangeNotifierProvider<AssistantStore>(create: (c) => AssistantStore(c.read<FinanceStore>())),
             // Above the navigator so pushed screens (all expenses, details) share the month.
             ChangeNotifierProvider<UiState>(create: (_) => UiState()),
           ],
