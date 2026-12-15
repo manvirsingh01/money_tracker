@@ -10,7 +10,8 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import io.flutter.embedding.android.FlutterActivity
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -20,7 +21,7 @@ import io.flutter.plugin.common.MethodChannel
  *  - inbox(since, limit): SMS received after `since` (ms), newest first.
  * Messages are only read on the phone and only bank alerts are kept (in Dart).
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private val requestCode = 4711
     private var pendingPermission: MethodChannel.Result? = null
 
@@ -122,6 +123,19 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         ai = OnDeviceAiPlugin(flutterEngine.dartExecutor.binaryMessenger)
+        // Screenshot / recent-apps blocking, switchable in Privacy & security.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "money_tracker/security").setMethodCallHandler { call, result ->
+            if (call.method == "setSecure") {
+                if (call.argument<Boolean>("secure") == true) {
+                    window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "money_tracker/share").also { ch ->
             ch.setMethodCallHandler { call, result ->
                 when (call.method) {

@@ -26,6 +26,27 @@ class LocalRepository with BadRecordCounter implements FinanceRepository {
   /// Every key this repository writes, for wiping guest data on sign-out.
   static const keys = ['expenses', 'categories', 'paymentModes', 'yearPlans', 'settings'];
 
+  /// True if anything is stored under [namespace].
+  static bool hasData(SharedPreferences prefs, String namespace) =>
+      prefs.getKeys().any((k) => k.startsWith('mt.$namespace.'));
+
+  /// Moves every value from one namespace to another (used when a guest
+  /// signs in with Google: their data comes along). Values stay encrypted
+  /// with the same device key. Does nothing if [to] already has data.
+  static Future<bool> moveNamespace(SharedPreferences prefs, String from, String to) async {
+    if (from == to || hasData(prefs, to)) return false;
+    final keys = prefs.getKeys().where((k) => k.startsWith('mt.$from.')).toList();
+    if (keys.isEmpty) return false;
+    for (final k in keys) {
+      final v = prefs.getString(k);
+      if (v != null) await prefs.setString('mt.$to.${k.substring('mt.$from.'.length)}', v);
+    }
+    for (final k in keys) {
+      await prefs.remove(k);
+    }
+    return true;
+  }
+
   /// Removes all guest data from the device (security audit #9).
   static Future<void> wipe(SharedPreferences prefs, {String namespace = 'guest'}) async {
     for (final k in prefs.getKeys().where((k) => k.startsWith('mt.$namespace.')).toList()) {

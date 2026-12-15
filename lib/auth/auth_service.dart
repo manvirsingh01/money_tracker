@@ -15,6 +15,10 @@ sealed class AppUser {
   String? get email => null;
   String? get photoUrl => null;
   String get storageKey;
+
+  /// Where this person's data lives on the phone (always local and
+  /// encrypted; the cloud only ever holds an end-to-end encrypted backup).
+  String get localNamespace;
 }
 
 class GoogleUser extends AppUser {
@@ -28,6 +32,8 @@ class GoogleUser extends AppUser {
   String? get photoUrl => user.photoURL;
   @override
   String get storageKey => user.uid;
+  @override
+  String get localNamespace => 'u_${user.uid.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '')}';
 }
 
 class GuestUser extends AppUser {
@@ -36,6 +42,8 @@ class GuestUser extends AppUser {
   String get displayName => 'Guest';
   @override
   String get storageKey => 'guest';
+  @override
+  String get localNamespace => 'guest';
 }
 
 /// Google Sign-In (google_sign_in 7.x) -> Firebase Auth.
@@ -98,7 +106,11 @@ class AuthService extends ChangeNotifier {
       final idToken = account.authentication.idToken;
       final credential = GoogleAuthProvider.credential(idToken: idToken);
       final result = await FirebaseAuth.instance.signInWithCredential(credential);
-      _user = GoogleUser(result.user!);
+      final wasGuest = _user is GuestUser;
+      final google = GoogleUser(result.user!);
+      // A guest who signs in (to turn on backup) keeps their data.
+      if (wasGuest) await LocalRepository.moveNamespace(prefs, 'guest', google.localNamespace);
+      _user = google;
       await prefs.remove(_guestKey);
       return null;
     } on GoogleSignInException catch (e) {
@@ -114,17 +126,21 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  /// Rebuilds listeners after a change outside sign-in (e.g. data moved).
+  void refresh() => notifyListeners();
+
   void continueAsGuest() {
     prefs.setBool(_guestKey, true);
     _user = const GuestUser();
     notifyListeners();
   }
 
-  /// Signs out. With [eraseGuestData] every guest record on this device is
-  /// deleted, so the next person to tap "Continue as guest" starts empty
+  /// Signs out. With [eraseGuestData] every record of this account on this
+  /// device is deleted, so the next person to use the phone starts empty
   /// (security audit #9).
   Future<void> signOut({bool eraseGuestData = false}) async {
-    if (eraseGuestData) await LocalRepository.wipe(prefs);
+    final ns = _user?.localNamespace;
+    if (eraseGuestData && ns != null) await LocalRepository.wipe(prefs, namespace: ns);
     if (_user is GoogleUser) {
       await FirebaseAuth.instance.signOut();
       try {

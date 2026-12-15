@@ -82,4 +82,6 @@ dependencies {
     // Ask Penny: Gemini Nano on the phone through AICore (Android 8+).
     implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    // App lock: local_auth needs an AppCompat theme on Android 8 and below.
+    implementation("androidx.appcompat:appcompat:1.7.0")
 }

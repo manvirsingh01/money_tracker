@@ -60,6 +60,11 @@ const _tour = [
     'Weeks over your limit show in coral',
     'Penny sums up what the numbers mean',
   ]),
+  _Tour(MtGlyph.ask, Color(0xFF3D8BD9), 'Ask Penny', 'Type it like you would say it.', [
+    '“Spent 120 on lunch by UPI” adds the expense for you',
+    '“How much on food this month?” answers from your data',
+    'Runs on your phone. Answers are AI-generated and can be wrong',
+  ]),
   _Tour(MtGlyph.plan, Color(0xFF8E5BD9), 'Plan', 'Make the plan yours.', [
     'Change your salary, split and weekly limit',
     'Import transactions from a Paytm or bank statement (CSV or Excel)',
@@ -80,7 +85,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   // Welcome, salary, split, weekly limit, 4 tour pages, done.
   static const _setupSteps = 4;
-  int get _pageCount => _setupSteps + _tour.length + 1;
+  int get _pageCount => _setupSteps + _tour.length + 2; // + privacy + done
+  int get _privacyPage => _pageCount - 2;
 
   @override
   void initState() {
@@ -144,7 +150,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   /// Jumps past the tour (but never past the questions).
-  void _skipTour() => _pages.animateToPage(_pageCount - 1,
+  void _skipTour() => _pages.animateToPage(_privacyPage,
       duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
 
   Future<void> _finish() async {
@@ -172,7 +178,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final inTour = _page >= _setupSteps && _page < _pageCount - 1;
+    final inTour = _page >= _setupSteps && _page < _privacyPage;
     final last = _page == _pageCount - 1;
 
     return PopScope(
@@ -222,6 +228,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   _splitPage(context),
                   _limitPage(context),
                   for (var i = 0; i < _tour.length; i++) _tourPage(context, _tour[i], i),
+                  _privacyPageView(context),
                   _donePage(context),
                 ],
               ),
@@ -244,6 +251,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             0 => "Let's set up",
                             3 => 'Save & take the tour',
                             _ when last => 'Start tracking',
+                            _ when _page == _privacyPage => 'Got it',
                             _ => 'Continue',
                           },
                           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
@@ -483,6 +491,62 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  /// Data security: everything stays on the phone, encrypted; moving phones
+  /// needs the end-to-end encrypted backup that only the owner can open.
+  Widget _privacyPageView(BuildContext context) {
+    final mt = context.mt;
+    Widget point(IconData icon, Color c, String title, String body) => Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: mt.tint(c), borderRadius: BorderRadius.circular(14)),
+              child: Icon(icon, color: c, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: MtText.rowTitle(mt.ink)),
+                const SizedBox(height: 2),
+                Text(body, style: MtText.body(mt.muted)),
+              ]),
+            ),
+          ]),
+        );
+    return _frame(
+      context,
+      icon: Container(
+        width: 72,
+        height: 72,
+        decoration: BoxDecoration(color: mt.tint(mt.save), borderRadius: BorderRadius.circular(24)),
+        alignment: Alignment.center,
+        child: Icon(Icons.shield_rounded, size: 36, color: mt.save),
+      ),
+      title: 'Your data stays yours',
+      subtitle: 'Money is private. Here is how Penny keeps it that way.',
+      children: [
+        point(Icons.phone_android_rounded, mt.save, 'Everything is on this phone',
+            'Expenses, plans and chats are stored only here, encrypted with AES-256. No server holds a readable copy.'),
+        point(Icons.swap_horiz_rounded, mt.want, 'Changing phones? Back up first',
+            'Your data does not move by itself. Turn on backup in Profile → Privacy & security before you switch or reset.'),
+        point(Icons.lock_rounded, mt.accent, 'End-to-end encrypted backup',
+            'The backup is locked on your phone with a passphrase only you know, plus a recovery code. '
+                'Google, Firebase and even Penny\'s developer can\'t read it.'),
+        point(Icons.fingerprint_rounded, mt.need, 'Only you get in',
+            'Turn on app lock to open Penny with your fingerprint, face or phone PIN. Screenshots are blocked.'),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: mt.tint(mt.coral), borderRadius: BorderRadius.circular(16)),
+          child: Text(
+            'If you forget both your passphrase and recovery code, nobody can open the backup. Keep the code somewhere safe.',
+            style: MtText.small(mt.ink),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _donePage(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final fmt = Fmt(_currency);
@@ -527,7 +591,7 @@ class _NavPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.mt;
-    final items = [(0, MtGlyph.home), (2, MtGlyph.insights), (3, MtGlyph.plan)];
+    final items = [(0, MtGlyph.home), (2, MtGlyph.insights), (4, MtGlyph.plan), (3, MtGlyph.ask)];
     Widget tab(int i, MtGlyph g) => AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           width: 56,

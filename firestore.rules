@@ -1,59 +1,80 @@
 rules_version = '2';
-// Penny: each signed-in user can only read and write their own tree,
-// users/{uid}/..., and only in the shapes the app writes (security audit #7).
-// Deploy with:  firebase deploy --only firestore:rules
+// Penny 1.4+: data lives on the phone, encrypted. The cloud only holds an
+// optional END-TO-END ENCRYPTED backup that the server cannot read.
+//
+//   users/{uid}/backup/keys          wrapped key + Argon2 parameters
+//   users/{uid}/backup/latest        which encrypted backup is current
+//   users/{uid}/backupChunks/{id}    encrypted bytes, nothing else
+//
+// The shapes below are strict (hasOnly + types), so a bug can't upload
+// readable expenses. Data written readable by versions before 1.4 can be
+// read once (to move it onto the phone) and deleted, but never written again.
+//
+// Deploy AFTER updating the app on your phones:
+//   firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
-    // Finite, non-negative and below ₹100 billion. NaN fails every comparison.
-    function isAmount(v) {
-      return v is number && v >= 0 && v <= 100000000000;
+    function b64(v, max) {
+      return v is string && v.size() <= max && v.matches('^[A-Za-z0-9+/=]*$');
     }
-    function isText(v, max) {
-      return v is string && v.size() <= max;
-    }
-    function idMatches(docId) {
-      return request.resource.data.id == docId && isText(docId, 128);
+    function wrapped(w) {
+      return w is map && w.keys().hasOnly(['n', 'c']) && b64(w.n, 32) && b64(w.c, 128);
     }
 
     match /users/{uid} {
+      // Pre-1.4 readable data: read (to move it to the phone) and delete only.
       allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['settings'])
-        && (!('settings' in request.resource.data) || request.resource.data.settings is map);
+      allow create, update: if false;
 
-      match /expenses/{id} {
+      match /{legacy}/{id} {
+        allow read, delete: if isOwner(uid)
+          && legacy in ['expenses', 'categories', 'paymentModes', 'yearPlans'];
+        allow create, update: if false;
+      }
+
+      match /backup/keys {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
-          && idMatches(id)
-          && isAmount(request.resource.data.amount)
-          && isText(request.resource.data.date, 10)
-          && isText(request.resource.data.description, 500)
-          && isText(request.resource.data.notes, 2000)
-          && isText(request.resource.data.categoryId, 128)
-          && isText(request.resource.data.paymentModeId, 128);
+          && request.resource.data.keys().hasOnly(['v', 'kdf', 'wrapPass', 'wrapRecovery', 'keyId'])
+          && request.resource.data.v == 1
+          && request.resource.data.kdf is map
+          && request.resource.data.kdf.keys().hasOnly(['alg', 'mem', 'iter', 'lanes', 'salt'])
+          && request.resource.data.kdf.alg == 'argon2id13'
+          && b64(request.resource.data.kdf.salt, 64)
+          && wrapped(request.resource.data.wrapPass)
+          && wrapped(request.resource.data.wrapRecovery)
+          && b64(request.resource.data.keyId, 16);
       }
 
-      match /categories/{id} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && idMatches(id) && isText(request.resource.data.name, 100);
-      }
-
-      match /paymentModes/{id} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && idMatches(id) && isText(request.resource.data.name, 100);
-      }
-
-      match /yearPlans/{year} {
+      match /backup/latest {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
-          && request.resource.data.year is int
-          && string(request.resource.data.year) == year
-          && (request.resource.data.salary == null || isAmount(request.resource.data.salary));
+          && request.resource.data.keys().hasOnly(['backupId', 'parts', 'size', 'seq', 'keyId', 'createdAt'])
+          && request.resource.data.backupId is string && request.resource.data.backupId.size() <= 64
+          && request.resource.data.parts is int && request.resource.data.parts >= 1 && request.resource.data.parts <= 200
+          && request.resource.data.size is int
+          && request.resource.data.seq is int
+          && b64(request.resource.data.keyId, 16)
+          && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40;
       }
+
+      match /backupChunks/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['b', 'i', 'd'])
+          && request.resource.data.b is string && request.resource.data.b.size() <= 64
+          && request.resource.data.i is int
+          && request.resource.data.d is bytes
+          && request.resource.data.d.size() <= 750000;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

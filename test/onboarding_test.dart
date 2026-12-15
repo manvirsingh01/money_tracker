@@ -56,6 +56,11 @@ void main() {
     expect(find.text('Your month at a glance, with Penny.'), findsOneWidget);
     await tester.tap(find.text('Skip'));
     await settle();
+    // Skipping still shows how data is kept safe.
+    expect(find.text('Your data stays yours'), findsOneWidget);
+    expect(find.text('End-to-end encrypted backup'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await settle();
     expect(find.text("You're all set!"), findsOneWidget);
     await tester.tap(find.text('Start tracking'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));

@@ -77,10 +77,12 @@ class SignInScreen extends StatelessWidget {
                   child: TextButton(
                     onPressed: auth.busy ? null : auth.continueAsGuest,
                     style: TextButton.styleFrom(foregroundColor: t.ink, minimumSize: const Size.fromHeight(52)),
-                    child: Text('Try it without an account', style: MtText.label(t.ink)),
+                    child: Text('Start without an account', style: MtText.label(t.ink)),
                   ),
                 ),
-                Text('Without an account, your data stays on this phone.', style: MtText.subtitle(t.muted), textAlign: TextAlign.center),
+                Text('Either way, your data stays on this phone, encrypted. Google is only used for an '
+                    'end-to-end encrypted backup, so you can move to a new phone.',
+                    style: MtText.subtitle(t.muted), textAlign: TextAlign.center),
               ]),
             ),
           ),

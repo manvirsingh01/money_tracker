@@ -5,9 +5,9 @@
     <uses-sdk tools:overrideLibrary="com.google.mlkit.genai.prompt,com.google.mlkit.genai.common,com.google.mlkit.genai.schema,com.google.mlkit.genai.schema.compiler" />
     <!-- Needed for Firebase Auth / Firestore sync and Google profile photos -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- flutter_secure_storage adds these for optional biometric locks; Penny
-         doesn't use them, so keep the permission list minimal. -->
-    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+    <!-- App lock (fingerprint / face / phone PIN). A normal permission: no prompt. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Deprecated duplicate of USE_BIOMETRIC; keep the list minimal. -->
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
     <!-- Bank SMS auto-sync is switched off for now (kSmsImportEnabled in lib/config.dart).
          To turn it back on, restore this permission:
@@ -15,6 +15,7 @@
     <application
         android:label="Penny"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:roundIcon="@mipmap/ic_launcher_round"

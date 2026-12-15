@@ -20,7 +20,7 @@ import 'assistant_screen.dart';
 import 'home_screen.dart';
 import 'import_screen.dart' show reviewImported;
 import 'insights_overview.dart';
-import 'onboarding_screen.dart';
+import 'restore_offer.dart';
 import 'plan_screen.dart';
 import 'shell_scope.dart';
 
@@ -225,7 +225,7 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
     // First run for this account: ask for salary etc. and show the tour.
     // Accounts that already have expenses (from before this screen existed) skip it.
     if (store.ready && !store.settings.onboarded && store.expenses.isEmpty) {
-      return const OnboardingScreen();
+      return const FirstRunGate();
     }
 
     final tab = ui.tab.clamp(0, _tabs.length - 1);

@@ -8,7 +8,9 @@ import '../design/motion.dart';
 import '../design/penny.dart';
 import '../design/tokens.dart';
 import '../widgets/common.dart';
+import '../../secure/security_prefs.dart';
 import 'import_screen.dart';
+import 'security_screen.dart';
 import 'lists_screens.dart';
 import 'onboarding_screen.dart';
 import 'setup_screen.dart';
@@ -86,8 +88,10 @@ class ProfileScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     google
-                        ? 'Your ${store.expenses.length} expenses are synced with your Google account.'
-                        : 'You have ${store.expenses.length} expenses on this phone. Sign in with Google to keep them safe.',
+                        ? (context.watch<SecurityPrefs>().backupOn(user.storageKey)
+                            ? 'Your ${store.expenses.length} expenses are on this phone, with an end-to-end encrypted backup.'
+                            : 'Your ${store.expenses.length} expenses are only on this phone. Turn on encrypted backup in Privacy & security.')
+                        : 'You have ${store.expenses.length} expenses on this phone. Sign in with Google to back them up, end-to-end encrypted.',
                     style: MtText.body(t.accentInk),
                   ),
                 ),
@@ -98,6 +102,7 @@ class ProfileScreen extends StatelessWidget {
           Rise(
             delay: const Duration(milliseconds: 120),
             child: _Group(children: [
+              _Row('Privacy & security', 'Lock, backup', () => push(const SecurityScreen())),
               _Row('Import a statement', 'CSV, Excel', () => push(const ImportScreen())),
               _Row('Categories', '${store.categories.length}', () => push(const CategoriesScreen())),
               _Row('Payment modes', '${store.paymentModes.length}', () => push(const PaymentModesScreen())),
@@ -134,7 +139,7 @@ class ProfileScreen extends StatelessWidget {
                   final ok = await confirm(
                     context,
                     title: 'Sign out?',
-                    message: 'Your data stays in your Google account.',
+                    message: 'Your data stays on this phone. Back it up first if you plan to remove it.',
                     action: 'Sign out',
                   );
                   if (!ok || !context.mounted) return;
