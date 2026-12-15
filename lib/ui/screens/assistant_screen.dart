@@ -14,9 +14,10 @@ import '../widgets/assistant_cards.dart';
 import '../widgets/common.dart';
 
 /// Opens Ask Penny full screen.
-Future<void> openAssistant(BuildContext context, {String? ask}) {
+/// [ask] is sent at once; [prefill] is only typed into the box.
+Future<void> openAssistant(BuildContext context, {String? ask, String? prefill}) {
   HapticFeedback.selectionClick();
-  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AssistantScreen(initial: ask)));
+  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AssistantScreen(initial: ask, prefill: prefill)));
 }
 
 /// The text shown wherever Penny's AI answers appear.
@@ -24,8 +25,9 @@ const kAiNote = "Penny's answers are AI-generated and can be wrong. Check the nu
     'and treat tips as general budgeting ideas, not financial advice.';
 
 class AssistantScreen extends StatefulWidget {
-  const AssistantScreen({super.key, this.initial});
+  const AssistantScreen({super.key, this.initial, this.prefill});
   final String? initial;
+  final String? prefill;
 
   @override
   State<AssistantScreen> createState() => _AssistantScreenState();
@@ -43,6 +45,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
     'How can I spend less?',
     'Help me save more',
     'Top categories this month',
+    'Split 1200 for dinner with Rahul and Priya',
+    'Who owes me?',
   ];
 
   @override
@@ -52,6 +56,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
     a.checkEngine();
     final ask = widget.initial;
     if (ask != null && ask.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _send(ask));
+    final pre = widget.prefill;
+    if (pre != null) {
+      _input.text = pre;
+      _input.selection = TextSelection.collapsed(offset: pre.length);
+    }
   }
 
   @override

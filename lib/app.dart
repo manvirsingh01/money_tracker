@@ -11,6 +11,7 @@ import 'models/models.dart';
 import 'secure/app_lock.dart';
 import 'secure/cloud_backup.dart';
 import 'secure/security_prefs.dart';
+import 'split/split_store.dart';
 import 'ui/screens/restore_offer.dart';
 import 'state/finance_store.dart';
 import 'state/ui_state.dart';
@@ -53,8 +54,18 @@ class MoneyTrackerApp extends StatelessWidget {
             ChangeNotifierProvider<FinanceStore>(
               create: (_) => FinanceStore(LocalRepository(prefs, namespace: user.localNamespace, cipher: cipher)),
             ),
+            // Split bills: on this phone, encrypted with the same key.
+            ChangeNotifierProvider<SplitStore>(
+              create: (c) => SplitStore(prefs,
+                  namespace: user.localNamespace,
+                  cipher: cipher,
+                  finance: c.read<FinanceStore>(),
+                  defaultName: user is GoogleUser ? user.displayName.split(' ').first : null),
+            ),
             // Ask Penny's chat: per account, in memory only.
-            ChangeNotifierProvider<AssistantStore>(create: (c) => AssistantStore(c.read<FinanceStore>())),
+            ChangeNotifierProvider<AssistantStore>(
+              create: (c) => AssistantStore(c.read<FinanceStore>(), split: c.read<SplitStore>()),
+            ),
             // Above the navigator so pushed screens (all expenses, details) share the month.
             ChangeNotifierProvider<UiState>(create: (_) => UiState()),
           ],

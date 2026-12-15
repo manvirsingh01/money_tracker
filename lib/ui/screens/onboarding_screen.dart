@@ -65,6 +65,12 @@ const _tour = [
     '“How much on food this month?” answers from your data',
     'Runs on your phone. Answers are AI-generated and can be wrong',
   ]),
+  _Tour(MtGlyph.split, Color(0xFFE5577A), 'Split', 'Share bills with friends, free and unlimited.', [
+    'Split equally, by item, exact, %, shares or ± adjust',
+    'Scan a receipt: items are read on your phone',
+    'Request money with a UPI pay link and settle in one tap',
+    'Your share lands in your budget automatically',
+  ]),
   _Tour(MtGlyph.plan, Color(0xFF8E5BD9), 'Plan', 'Make the plan yours.', [
     'Change your salary, split and weekly limit',
     'Import transactions from a Paytm or bank statement (CSV or Excel)',
@@ -591,10 +597,11 @@ class _NavPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.mt;
-    final items = [(0, MtGlyph.home), (2, MtGlyph.insights), (4, MtGlyph.plan), (3, MtGlyph.ask)];
+    final items = [(0, MtGlyph.home), (2, MtGlyph.insights), (5, MtGlyph.plan), (4, MtGlyph.split), (3, MtGlyph.ask)];
+    final w = ((MediaQuery.sizeOf(context).width - 60) / 6).clamp(36.0, 56.0);
     Widget tab(int i, MtGlyph g) => AnimatedContainer(
           duration: const Duration(milliseconds: 300),
-          width: 56,
+          width: w,
           height: 48,
           decoration: BoxDecoration(color: i == highlight ? t.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(24)),
           alignment: Alignment.center,
@@ -612,8 +619,8 @@ class _NavPreview extends StatelessWidget {
             curve: MtMotion.pop,
             scale: highlight == 1 ? 1.15 : 1,
             child: Container(
-              width: 56,
-              height: 56,
+              width: w,
+              height: w,
               decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: const MtIcon(MtGlyph.plus, size: 26, stroke: 2.6, color: Colors.white),

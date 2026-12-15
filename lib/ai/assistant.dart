@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
 
@@ -6,6 +7,11 @@ import '../data/seed.dart' show newId;
 import '../logic/insights_engine.dart';
 import '../logic/savings_planner.dart';
 import '../models/models.dart';
+import '../split/balances.dart';
+import '../split/split_intents.dart';
+import '../split/split_math.dart';
+import '../split/split_models.dart';
+import '../split/split_store.dart';
 import '../state/finance_store.dart';
 import '../ui/format.dart';
 import 'ai_engine.dart';
@@ -72,16 +78,52 @@ class DeleteItem extends ChatItem {
   CardState state = CardState.pending;
 }
 
+/// A bill Penny worked out from "split 1500 for cab with Rahul and Priya".
+/// People not yet in Split have ids `new:<name>` until it is saved.
+class SplitBillItem extends ChatItem {
+  SplitBillItem(this.bill, this.newNames);
+  Bill bill;
+  final Map<String, String> newNames; // temp id → name
+  CardState state = CardState.pending;
+  String? error;
+}
+
+/// "I paid Priya 400 by UPI": confirm before recording.
+class SettleItem extends ChatItem {
+  SettleItem(this.from, this.to, this.paise, this.method, {this.groupId});
+  final String from, to;
+  final int paise;
+  final SettleMethod method;
+  final String? groupId;
+  CardState state = CardState.pending;
+}
+
+/// "Make a group Goa Trip with Rahul, Priya and Aman"
+class GroupItem extends ChatItem {
+  GroupItem(this.name, this.people);
+  final String name;
+  final List<String> people;
+  CardState state = CardState.pending;
+}
+
+/// "Ask Rahul for his share": opens the request composer.
+class RequestItem extends ChatItem {
+  RequestItem(this.friendId, this.paise);
+  final String friendId;
+  final int paise;
+}
+
 // ------------------------------------------------------------- the store
 
 /// Ask Penny: text in, intents out, then the app's own tools do the work.
 /// Chat history lives only in memory (last 40 items) and is never synced.
 class AssistantStore extends ChangeNotifier {
-  AssistantStore(this.finance, {LlmEngine? engine, this.rules = const RuleEngine(), DateTime Function()? clock})
+  AssistantStore(this.finance, {this.split, LlmEngine? engine, this.rules = const RuleEngine(), DateTime Function()? clock})
       : engine = engine ?? NativeEngine(),
         _clock = clock ?? DateTime.now;
 
   final FinanceStore finance;
+  final SplitStore? split;
   final LlmEngine engine;
   final RuleEngine rules;
   final DateTime Function() _clock;
@@ -140,6 +182,14 @@ class AssistantStore extends ChangeNotifier {
     busy = true;
     _notify();
     try {
+      final sp = split;
+      final si = sp == null
+          ? null
+          : parseSplit(clipped, isFriend: (n) => sp.findFriend(n) != null, groupNames: [for (final g in sp.groups) g.name]);
+      if (sp != null && si != null) {
+        _handleSplit(sp, si);
+        return;
+      }
       final intents = await _understand(clipped);
       for (final i in intents) {
         await _handle(i, clipped);
@@ -342,8 +392,167 @@ class AssistantStore extends ChangeNotifier {
         : '$base ${line.type.label}s are ${_money(-left)} over budget for ${PeriodRange.month(month).label}.';
   }
 
+  // --------------------------------------------------------------- split
+  String _rs(int paise) => rupees(paise, symbol: finance.settings.currencySymbol);
+
+  void _handleSplit(SplitStore sp, SplitIntent i) {
+    switch (i) {
+      case SplitBillIntent():
+        final group = i.group == null ? null : sp.groups.where((g) => g.name.toLowerCase() == i.group!.toLowerCase()).firstOrNull;
+        final newNames = <String, String>{};
+        String idFor(String name) {
+          final f = sp.findFriend(name);
+          if (f != null) return f.id;
+          final id = 'new:${name.toLowerCase()}';
+          newNames[id] = name.split(' ').map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
+          return id;
+        }
+
+        final people = group?.members ?? {kMe, for (final n in i.people) idFor(n)}.toList();
+        if (people.length < 2) {
+          _add(TextItem('Who should I split ${_rs(i.paise)} with? Try "split ${(i.paise / 100).toStringAsFixed(0)} for cab with Rahul and Priya".'));
+          return;
+        }
+        final payer = i.payer == null ? kMe : idFor(i.payer!);
+        final catId = _splitCategory(i.title);
+        final draft = Bill(
+          id: newId(),
+          groupId: group?.id,
+          title: i.title,
+          date: _clock(),
+          totalPaise: i.paise,
+          categoryId: catId,
+          payers: {payer: i.paise},
+          participants: {payer, ...people}.toList(),
+        );
+        try {
+          _add(SplitBillItem(settleShares(draft), newNames));
+        } on SplitError catch (e) {
+          _add(TextItem(e.message));
+        }
+      case CreateGroupIntent():
+        _add(GroupItem(i.name, i.people));
+      case SettleIntent():
+        final f = sp.findFriend(i.person)!;
+        final bal = sp.balances[f.id] ?? 0; // + they owe me
+        final fromMe = i.paise == null && bal != 0 ? bal < 0 : i.fromMe;
+        final amount = i.paise ?? bal.abs();
+        if (amount <= 0) {
+          _add(TextItem('You and ${f.name} are already settled up. 🎉'));
+          return;
+        }
+        _add(SettleItem(fromMe ? kMe : f.id, fromMe ? f.id : kMe, amount, i.method));
+      case SplitQueryIntent():
+        _add(TextItem(_splitAnswer(sp, i)));
+      case RouletteIntent():
+        final g = i.group == null ? null : sp.groups.where((x) => x.name.toLowerCase() == i.group!.toLowerCase()).firstOrNull;
+        final members = g?.members ?? [kMe, ...sp.frequent.take(3).map((f) => f.id)];
+        if (members.length < 2) {
+          _add(TextItem('Add some friends in Split first, then I\'ll spin the wheel.'));
+          return;
+        }
+        final paid = <String, int>{};
+        for (final b in sp.bills.where((b) => g == null || b.groupId == g.id)) {
+          b.payers.forEach((k, v) => paid[k] = (paid[k] ?? 0) + v);
+        }
+        final pick = roulette(members, paid, Random().nextDouble());
+        _add(TextItem('🎡 I spun the wheel${g == null ? '' : ' for ${g.name}'}… ${pick == kMe ? 'You pay' : '${sp.nameOf(pick)} pays'} this round! '
+            '(People who have paid less lately get a slightly bigger slice.)'));
+      case RequestIntent():
+        final f = sp.findFriend(i.person);
+        if (f == null || f.isMe) {
+          _add(TextItem("I don't know ${i.person} yet. Add them in Split first."));
+          return;
+        }
+        final bal = sp.balances[f.id] ?? 0;
+        if (bal <= 0) {
+          _add(TextItem(bal == 0 ? '${f.name} doesn\'t owe you anything right now.' : 'Actually, you owe ${f.name} ${_rs(-bal)}.'));
+          return;
+        }
+        _add(RequestItem(f.id, bal));
+    }
+  }
+
+  String _splitCategory(String title) {
+    final cats = finance.categories;
+    final hit = RuleEngine.categoryIn(title, _catNames);
+    final byName = hit == null ? null : cats.where((c) => c.name == hit).firstOrNull;
+    return (byName ?? cats.where((c) => c.type == SpendType.want).firstOrNull ?? cats.firstOrNull)?.id ?? '';
+  }
+
+  String _splitAnswer(SplitStore sp, SplitQueryIntent q) {
+    final bal = sp.balances;
+    if (q.person != null) {
+      final f = sp.findFriend(q.person!);
+      if (f == null || f.isMe) return "I don't know ${q.person} yet. Add them in Split.";
+      final b = bal[f.id] ?? 0;
+      if (b == 0) return 'You and ${f.name} are settled up. 🎉';
+      return b > 0 ? '${f.name} owes you ${_rs(b)}.' : 'You owe ${f.name} ${_rs(-b)}.';
+    }
+    if (bal.isEmpty) return 'Everyone is settled up. 🎉';
+    final get = bal.entries.where((e) => e.value > 0).toList()..sort((a, b) => b.value.compareTo(a.value));
+    final pay = bal.entries.where((e) => e.value < 0).toList()..sort((a, b) => a.value.compareTo(b.value));
+    if (q.kind == SplitQueryKind.iOwe) {
+      if (pay.isEmpty) return "You don't owe anyone. 🙌";
+      return 'You owe ${_rs(sp.toPay)} in total: ${pay.take(5).map((e) => '${sp.nameOf(e.key)} ${_rs(-e.value)}').join(', ')}.';
+    }
+    final parts = [
+      if (get.isNotEmpty) "You'll get ${_rs(sp.toGet)} (${get.take(4).map((e) => '${sp.nameOf(e.key)} ${_rs(e.value)}').join(', ')})",
+      if (pay.isNotEmpty) 'you owe ${_rs(sp.toPay)} (${pay.take(4).map((e) => '${sp.nameOf(e.key)} ${_rs(-e.value)}').join(', ')})',
+    ];
+    final s = parts.join(' and ');
+    return '${s[0].toUpperCase()}${s.substring(1)}.';
+  }
+
+  /// Saves a split card: creates new friends, then the bill.
+  Future<void> saveSplit(SplitBillItem item) async {
+    final sp = split;
+    if (sp == null || item.state != CardState.pending) return;
+    try {
+      final ids = <String, String>{};
+      for (final e in item.newNames.entries) {
+        ids[e.key] = (await sp.addFriend(e.value)).id;
+      }
+      String m(String id) => ids[id] ?? id;
+      final b = item.bill;
+      final saved = await sp.saveBill(b.copyWith(
+        payers: {for (final e in b.payers.entries) m(e.key): e.value},
+        participants: [for (final p in b.participants) m(p)],
+        values: {for (final e in b.values.entries) m(e.key): e.value},
+      ));
+      item.bill = saved;
+      item.state = CardState.done;
+    } on SplitError catch (e) {
+      item.error = e.message;
+    }
+    _notify();
+  }
+
+  Future<void> confirmSettle(SettleItem item) async {
+    final sp = split;
+    if (sp == null || item.state != CardState.pending) return;
+    await sp.settle(from: item.from, to: item.to, paise: item.paise, method: item.method, groupId: item.groupId);
+    item.state = CardState.done;
+    _notify();
+  }
+
+  Future<void> createGroup(GroupItem item) async {
+    final sp = split;
+    if (sp == null || item.state != CardState.pending) return;
+    final ids = [for (final n in item.people) (sp.findFriend(n) ?? await sp.addFriend(n)).id];
+    await sp.addGroup(item.name, '👥', ids);
+    item.state = CardState.done;
+    _notify();
+  }
+
   void cancel(ChatItem item) {
     switch (item) {
+      case SplitBillItem():
+        item.state = CardState.cancelled;
+      case SettleItem():
+        item.state = CardState.cancelled;
+      case GroupItem():
+        item.state = CardState.cancelled;
       case DraftItem():
         item.state = CardState.cancelled;
       case PlanItem():

@@ -23,13 +23,16 @@ import 'insights_overview.dart';
 import 'restore_offer.dart';
 import 'plan_screen.dart';
 import 'shell_scope.dart';
+import '../split/split_screens.dart';
 
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const _ShareReceiver(child: _SmsAutoSync(child: UpdateGate(child: _Shell())));
+    return const _ShareReceiver(
+      child: _SmsAutoSync(child: UpdateGate(child: _Shell())),
+    );
   }
 }
 
@@ -157,6 +160,7 @@ const _tabs = [
   (label: 'Home', glyph: MtGlyph.home),
   (label: 'Insights', glyph: MtGlyph.insights),
   (label: 'Plan', glyph: MtGlyph.plan),
+  (label: 'Split', glyph: MtGlyph.split),
 ];
 
 class _Shell extends StatefulWidget {
@@ -229,7 +233,7 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
     }
 
     final tab = ui.tab.clamp(0, _tabs.length - 1);
-    const pages = [HomeScreen(), InsightsOverview(), PlanScreen()];
+    const pages = [HomeScreen(), InsightsOverview(), PlanScreen(), SplitHomeScreen()];
     final bottom = MediaQuery.paddingOf(context).bottom;
     final size = MediaQuery.sizeOf(context);
 
@@ -239,103 +243,112 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
       celebrating: _celebrating,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: Stack(children: [
-          // 1. Background (cross-fades with the theme).
-          Positioned.fill(child: AnimatedContainer(duration: const Duration(milliseconds: 500), color: t.bg)),
-          // 2. The new background growing from the theme button.
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _reveal,
-                builder: (_, _) => _reveal.isAnimating
-                    ? CustomPaint(painter: _RevealPainter(Curves.easeInOutCubic.transform(_reveal.value), _revealColor))
-                    : const SizedBox.shrink(),
-              ),
+        body: Stack(
+          children: [
+            // 1. Background (cross-fades with the theme).
+            Positioned.fill(
+              child: AnimatedContainer(duration: const Duration(milliseconds: 500), color: t.bg),
             ),
-          ),
-          // 3. Content.
-          Positioned.fill(
-            child: !store.ready
-                ? _Loading(store: store)
-                : AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    // Tablets, foldables and landscape: keep a readable column.
-                    child: KeyedSubtree(
-                      key: ValueKey(tab),
-                      child: Center(
-                        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: pages[tab]),
-                      ),
-                    ),
-                  ),
-          ),
-          // Floating nav (§6.1).
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 28 + bottom * .5,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Rise(
-                    child: _NavBar(
-                      tab: tab,
-                      onSelect: (i) {
-                        HapticFeedback.selectionClick();
-                        ui.goTo(i);
-                      },
-                      onAsk: store.ready ? () => openAssistant(context) : null,
-                      onAdd: store.ready ? _add : null,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Confetti.
-          if (_burst > 0)
+            // 2. The new background growing from the theme button.
             Positioned.fill(
               child: IgnorePointer(
                 child: AnimatedBuilder(
-                  animation: _confetti,
-                  builder: (_, _) => _confetti.isAnimating
-                      ? CustomPaint(painter: _ConfettiPainter(_confetti.value, _burst, t.confetti, Offset(size.width / 2, size.height - 150 - bottom)))
+                  animation: _reveal,
+                  builder: (_, _) => _reveal.isAnimating
+                      ? CustomPaint(painter: _RevealPainter(Curves.easeInOutCubic.transform(_reveal.value), _revealColor))
                       : const SizedBox.shrink(),
                 ),
               ),
             ),
-          // Celebration toast.
-          Positioned(
-            left: math.max(24, (size.width - 480) / 2 + 24),
-            right: math.max(24, (size.width - 480) / 2 + 24),
-            bottom: 112 + bottom * .5,
-            child: IgnorePointer(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 350),
-                transitionBuilder: (c, a) => FadeTransition(
-                  opacity: a,
-                  child: SlideTransition(position: Tween(begin: const Offset(0, .4), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: MtMotion.pop)), child: c),
-                ),
-                child: _celebrating
-                    ? Semantics(
-                        key: const ValueKey('toast'),
-                        liveRegion: true,
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 18, 8),
-                          decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(26)),
-                          child: Row(children: [
-                            const Penny(mood: PennyMood.cheer, size: 52),
-                            const SizedBox(width: 10),
-                            Expanded(child: Text('Saved! Penny updated your plan.', style: MtText.rowTitle(t.bg))),
-                          ]),
+            // 3. Content.
+            Positioned.fill(
+              child: !store.ready
+                  ? _Loading(store: store)
+                  : AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      // Tablets, foldables and landscape: keep a readable column.
+                      child: KeyedSubtree(
+                        key: ValueKey(tab),
+                        child: Center(
+                          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: pages[tab]),
                         ),
-                      )
-                    : const SizedBox.shrink(key: ValueKey('none')),
+                      ),
+                    ),
+            ),
+            // Floating nav (§6.1).
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 28 + bottom * .5,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Rise(
+                      child: _NavBar(
+                        tab: tab,
+                        onSelect: (i) {
+                          HapticFeedback.selectionClick();
+                          ui.goTo(i);
+                        },
+                        onAsk: store.ready ? () => openAssistant(context) : null,
+                        onAdd: store.ready ? _add : null,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ]),
+            // Confetti.
+            if (_burst > 0)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _confetti,
+                    builder: (_, _) => _confetti.isAnimating
+                        ? CustomPaint(painter: _ConfettiPainter(_confetti.value, _burst, t.confetti, Offset(size.width / 2, size.height - 150 - bottom)))
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            // Celebration toast.
+            Positioned(
+              left: math.max(24, (size.width - 480) / 2 + 24),
+              right: math.max(24, (size.width - 480) / 2 + 24),
+              bottom: 112 + bottom * .5,
+              child: IgnorePointer(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  transitionBuilder: (c, a) => FadeTransition(
+                    opacity: a,
+                    child: SlideTransition(
+                      position: Tween(begin: const Offset(0, .4), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: MtMotion.pop)),
+                      child: c,
+                    ),
+                  ),
+                  child: _celebrating
+                      ? Semantics(
+                          key: const ValueKey('toast'),
+                          liveRegion: true,
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(10, 8, 18, 8),
+                            decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(26)),
+                            child: Row(
+                              children: [
+                                const Penny(mood: PennyMood.cheer, size: 52),
+                                const SizedBox(width: 10),
+                                Expanded(child: Text('Saved! Penny updated your plan.', style: MtText.rowTitle(t.bg))),
+                              ],
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(key: ValueKey('none')),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -351,66 +364,73 @@ class _NavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.mt;
-    // Narrow phones (and large text): slightly tighter buttons.
-    final compact = MediaQuery.sizeOf(context).width < 360;
-    return Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(color: t.navBg, borderRadius: BorderRadius.circular(34)),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        for (var i = 0; i < _tabs.length; i++)
-          Semantics(
-            selected: i == tab,
-            child: MtPress(
-              semanticLabel: _tabs[i].label,
-              onTap: () => onSelect(i),
-              child: Tooltip(
-                message: _tabs[i].label,
-                excludeFromSemantics: true,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: MtMotion.pop,
-                  width: compact ? 48 : 56,
-                  height: 48,
-                  decoration: BoxDecoration(color: i == tab ? t.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(24)),
-                  alignment: Alignment.center,
-                  child: MtIcon(_tabs[i].glyph, size: 24, color: i == tab ? t.accentInk : t.muted),
+    // Six buttons share the bar: shrink them on narrow phones.
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = ((box.maxWidth - 12) / 6).clamp(40.0, 56.0);
+        return Container(
+          height: 68,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(color: t.navBg, borderRadius: BorderRadius.circular(34)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (var i = 0; i < _tabs.length; i++)
+                Semantics(
+                  selected: i == tab,
+                  child: MtPress(
+                    semanticLabel: _tabs[i].label,
+                    onTap: () => onSelect(i),
+                    child: Tooltip(
+                      message: _tabs[i].label,
+                      excludeFromSemantics: true,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: MtMotion.pop,
+                        width: w,
+                        height: 48,
+                        decoration: BoxDecoration(color: i == tab ? t.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(24)),
+                        alignment: Alignment.center,
+                        child: MtIcon(_tabs[i].glyph, size: 24, color: i == tab ? t.accentInk : t.muted),
+                      ),
+                    ),
+                  ),
+                ),
+              MtPress(
+                semanticLabel: 'Ask Penny',
+                onTap: onAsk,
+                child: Tooltip(
+                  message: 'Ask Penny',
+                  excludeFromSemantics: true,
+                  child: Container(
+                    width: w,
+                    height: 48,
+                    decoration: BoxDecoration(color: t.tint(t.accent), borderRadius: BorderRadius.circular(24)),
+                    alignment: Alignment.center,
+                    child: MtIcon(MtGlyph.ask, size: 24, color: t.accent),
+                  ),
                 ),
               ),
-            ),
+              MtPress(
+                semanticLabel: 'Add expense',
+                haptic: true,
+                onTap: onAdd,
+                // Long-press + to tell Penny instead.
+                child: GestureDetector(
+                  onLongPress: onAsk,
+                  child: Container(
+                    width: w,
+                    height: w,
+                    decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: const MtIcon(MtGlyph.plus, size: 26, stroke: 2.6, color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
           ),
-        MtPress(
-          semanticLabel: 'Ask Penny',
-          onTap: onAsk,
-          child: Tooltip(
-            message: 'Ask Penny',
-            excludeFromSemantics: true,
-            child: Container(
-              width: compact ? 48 : 56,
-              height: 48,
-              decoration: BoxDecoration(color: t.tint(t.accent), borderRadius: BorderRadius.circular(24)),
-              alignment: Alignment.center,
-              child: MtIcon(MtGlyph.ask, size: 24, color: t.accent),
-            ),
-          ),
-        ),
-        MtPress(
-          semanticLabel: 'Add expense',
-          haptic: true,
-          onTap: onAdd,
-          // Long-press + to tell Penny instead.
-          child: GestureDetector(
-            onLongPress: onAsk,
-            child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: const MtIcon(MtGlyph.plus, size: 26, stroke: 2.6, color: Colors.white),
-            ),
-          ),
-        ),
-      ]),
+        );
+      },
     );
   }
 }
@@ -467,7 +487,6 @@ class _ConfettiPainter extends CustomPainter {
   bool shouldRepaint(_ConfettiPainter o) => o.t != t;
 }
 
-
 /// Shown while data loads. If loading fails or takes too long, explains it
 /// and offers Retry instead of spinning forever (security audit #4).
 class _Loading extends StatelessWidget {
@@ -482,21 +501,22 @@ class _Loading extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Penny(mood: PennyMood.worried, size: 96),
-          const SizedBox(height: 16),
-          Text("Couldn't load your data", style: MtText.section(t.ink), textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Text(
-            store.error != null
-                ? 'Check your connection and try again.'
-                : 'This is taking longer than usual. Check your connection and try again.',
-            style: MtText.bodyLarge(t.muted),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 20),
-          FilledButton(onPressed: store.retry, child: const Text('Retry')),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Penny(mood: PennyMood.worried, size: 96),
+            const SizedBox(height: 16),
+            Text("Couldn't load your data", style: MtText.section(t.ink), textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(
+              store.error != null ? 'Check your connection and try again.' : 'This is taking longer than usual. Check your connection and try again.',
+              style: MtText.bodyLarge(t.muted),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            FilledButton(onPressed: store.retry, child: const Text('Retry')),
+          ],
+        ),
       ),
     );
   }

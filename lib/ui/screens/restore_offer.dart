@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../auth/auth_service.dart';
 import '../../secure/backup_service.dart';
 import '../../secure/security_prefs.dart';
+import '../../split/split_store.dart';
 import '../../state/finance_store.dart';
 import '../design/penny.dart';
 import '../design/tokens.dart';
@@ -127,7 +128,7 @@ class _AutoBackupState extends State<AutoBackup> with WidgetsBindingObserver {
     final store = context.read<FinanceStore>();
     if (user is! GoogleUser || !store.ready || !store.settings.onboarded) return;
     _running = true;
-    await BackupService(uid: user.storageKey, prefs: context.read<SecurityPrefs>()).backupIfDue(store);
+    await BackupService(uid: user.storageKey, prefs: context.read<SecurityPrefs>()).backupIfDue(store, split: context.read<SplitStore>());
     _running = false;
   }
 

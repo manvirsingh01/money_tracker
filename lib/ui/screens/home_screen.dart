@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../logic/analytics.dart';
 import '../../models/models.dart';
+import '../../split/split_store.dart';
 import '../../state/finance_store.dart';
 import '../../state/ui_state.dart';
 import '../design/motion.dart';
@@ -243,6 +244,37 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
+        // Split: "₹2,340 to get · ₹410 to pay" (opens the Split tab).
+        Builder(builder: (context) {
+          final sp = context.watch<SplitStore>();
+          if (sp.toGet == 0 && sp.toPay == 0) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: MtPress(
+              semanticLabel: 'Split balances. Open Split',
+              onTap: () => context.read<UiState>().goTo(3),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(20)),
+                child: Row(children: [
+                  MtIcon(MtGlyph.split, size: 22, color: t.accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        if (sp.toGet > 0) TextSpan(text: '${rupees(sp.toGet, symbol: store.settings.currencySymbol)} to get', style: MtText.bodyBold(t.save)),
+                        if (sp.toGet > 0 && sp.toPay > 0) TextSpan(text: '  ·  ', style: MtText.body(t.muted)),
+                        if (sp.toPay > 0) TextSpan(text: '${rupees(sp.toPay, symbol: store.settings.currencySymbol)} to pay', style: MtText.bodyBold(t.coral)),
+                      ]),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: t.muted),
+                ]),
+              ),
+            ),
+          );
+        }),
         const SizedBox(height: 24),
 
         // Buckets.

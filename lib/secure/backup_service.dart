@@ -2,6 +2,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../data/seed.dart' show newId;
+import '../split/split_store.dart';
 import '../state/finance_store.dart';
 import 'backup_crypto.dart';
 import 'cloud_backup.dart';
@@ -34,18 +35,18 @@ class BackupService {
 
   /// Step 2: store the key file in the cloud and the key on this phone,
   /// then make the first backup.
-  Future<int> finishSetup(FinanceStore store, ({Uint8List bmk, String recoveryCode, Map<String, Object?> keys}) k) async {
+  Future<int> finishSetup(FinanceStore store, ({Uint8List bmk, String recoveryCode, Map<String, Object?> keys}) k, {SplitStore? split}) async {
     await cloud.saveKeys(k.keys);
     await prefs.saveBackupKey(uid, k.bmk);
     await prefs.setBackupOn(uid, true);
-    return backupNow(store);
+    return backupNow(store, split: split);
   }
 
   /// Encrypts everything, checks the result opens, uploads it. Returns bytes.
-  Future<int> backupNow(FinanceStore store) async {
+  Future<int> backupNow(FinanceStore store, {SplitStore? split}) async {
     final bmk = await prefs.backupKey(uid);
     if (bmk == null) throw const BackupAuthError('This phone has no backup key yet. Set up backup again or restore first.');
-    final plain = buildSnapshot(store);
+    final plain = buildSnapshot(store, split: split);
     final seq = prefs.seq(uid) + 1;
     final header = <String, Object?>{
       'v': 1,
@@ -67,12 +68,12 @@ class BackupService {
   }
 
   /// Daily automatic backup when the app is opened (only if backup is on).
-  Future<void> backupIfDue(FinanceStore store) async {
+  Future<void> backupIfDue(FinanceStore store, {SplitStore? split}) async {
     if (!prefs.backupOn(uid)) return;
     final last = prefs.lastBackup(uid);
     if (last != null && DateTime.now().difference(last) < const Duration(hours: 24)) return;
     try {
-      await backupNow(store);
+      await backupNow(store, split: split);
     } catch (_) {/* offline: try next time */}
   }
 
@@ -101,8 +102,8 @@ class BackupService {
 
   /// Replaces this phone's data with an opened backup and keeps the key so
   /// later backups run silently.
-  Future<void> restore(FinanceStore store, SnapshotData d, Uint8List bmk, int seq) async {
-    await restoreSnapshot(store, d);
+  Future<void> restore(FinanceStore store, SnapshotData d, Uint8List bmk, int seq, {SplitStore? split}) async {
+    await restoreSnapshot(store, d, split: split);
     await prefs.saveBackupKey(uid, bmk);
     await prefs.setBackupOn(uid, true);
     await prefs.setLastBackup(uid, DateTime.now(), 0, seq);

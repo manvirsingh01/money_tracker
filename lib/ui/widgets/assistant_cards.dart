@@ -14,7 +14,11 @@ import '../design/motion.dart';
 import '../design/penny.dart';
 import '../design/tokens.dart';
 import '../format.dart';
+import '../../split/split_models.dart';
+import '../../split/split_store.dart';
 import '../screens/transaction_editor.dart';
+import '../split/bill_editor_screen.dart';
+import '../split/request_sheet.dart';
 import 'common.dart';
 
 /// One message in the Ask Penny chat.
@@ -32,6 +36,10 @@ class ChatItemView extends StatelessWidget {
       AdviceItem() => _PennyRow(child: _AdviceCard(item as AdviceItem)),
       PlanItem() => _PennyRow(child: _PlanCard(item as PlanItem)),
       DeleteItem() => _PennyRow(child: _DeleteCard(item as DeleteItem)),
+      SplitBillItem() => _PennyRow(child: _SplitCard(item as SplitBillItem)),
+      SettleItem() => _PennyRow(child: _SettleCard(item as SettleItem)),
+      GroupItem() => _PennyRow(child: _GroupCard(item as GroupItem)),
+      RequestItem() => _PennyRow(child: _RequestCard(item as RequestItem)),
     };
   }
 }
@@ -659,5 +667,166 @@ class _DeleteCard extends StatelessWidget {
           ]),
         ),
     };
+  }
+}
+
+// ------------------------------------------------------------------ split
+
+String _rs(BuildContext context, int paise) => rupees(paise, symbol: context.read<FinanceStore>().settings.currencySymbol);
+
+class _SplitCard extends StatelessWidget {
+  const _SplitCard(this.item);
+  final SplitBillItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.mt;
+    final a = context.watch<AssistantStore>();
+    final sp = context.watch<SplitStore>();
+    final b = item.bill;
+    String name(String id) => item.newNames[id] ?? sp.nameOf(id);
+    final payer = b.payers.keys.map(name).join(' & ');
+    switch (item.state) {
+      case CardState.done:
+        return _Bubble(text: 'Saved ${b.title}: ${_rs(context, b.totalPaise)} split ${b.owed.length} ways.'
+            '${b.owedBy(kMe) > 0 ? ' Your share of ${_rs(context, b.owedBy(kMe))} is in your budget.' : ''}');
+      case CardState.cancelled:
+        return Opacity(opacity: .6, child: _Bubble(text: 'Cancelled the ${b.title} split.'));
+      case CardState.pending:
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: _cardBox(t, border: t.accent.withValues(alpha: .4)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Split ${b.title}', style: MtText.subtitle(t.muted)),
+            const SizedBox(height: 2),
+            Text(_rs(context, b.totalPaise), style: MtText.section(t.ink)),
+            Text('$payer paid · split equally${b.groupId == null ? '' : ' · ${sp.group(b.groupId)?.name ?? ''}'}', style: MtText.small(t.muted)),
+            const SizedBox(height: 10),
+            for (final e in b.owed.entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(
+                      '${name(e.key)}${item.newNames.containsKey(e.key) ? '  (new)' : ''}',
+                      style: MtText.body(item.newNames.containsKey(e.key) ? t.want : t.ink),
+                    ),
+                  ),
+                  Text(_rs(context, e.value), style: MtText.bodyBold(t.ink)),
+                ]),
+              ),
+            if (item.error != null) Text(item.error!, style: MtText.small(t.coral)),
+            const SizedBox(height: 10),
+            Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+              TextButton(onPressed: () => a.cancel(item), child: const Text('Cancel')),
+              if (item.newNames.isEmpty)
+                OutlinedButton(
+                  onPressed: () {
+                    a.cancel(item);
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BillEditorScreen(bill: b)));
+                  },
+                  child: const Text('Edit'),
+                ),
+              FilledButton(onPressed: () => a.saveSplit(item), child: const Text('Save split')),
+            ]),
+          ]),
+        );
+    }
+  }
+}
+
+class _SettleCard extends StatelessWidget {
+  const _SettleCard(this.item);
+  final SettleItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.mt;
+    final a = context.watch<AssistantStore>();
+    final sp = context.watch<SplitStore>();
+    final text = item.from == kMe
+        ? 'You paid ${sp.nameOf(item.to)} ${_rs(context, item.paise)}'
+        : '${sp.nameOf(item.from)} paid you ${_rs(context, item.paise)}';
+    return switch (item.state) {
+      CardState.done => _Bubble(text: 'Recorded: $text. ${() {
+          final left = sp.balances[item.from == kMe ? item.to : item.from] ?? 0;
+          return left == 0 ? 'You two are settled up. 🎉' : (left > 0 ? '${sp.nameOf(item.from == kMe ? item.to : item.from)} still owes you ${_rs(context, left)}.' : 'You still owe ${_rs(context, -left)}.');
+        }()}'),
+      CardState.cancelled => Opacity(opacity: .6, child: _Bubble(text: 'Not recorded.')),
+      CardState.pending => Container(
+          padding: const EdgeInsets.all(16),
+          decoration: _cardBox(t, border: t.save.withValues(alpha: .5)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Settle up', style: MtText.subtitle(t.muted)),
+            const SizedBox(height: 2),
+            Text(text, style: MtText.section(t.ink)),
+            Text('by ${item.method.label}', style: MtText.small(t.muted)),
+            const SizedBox(height: 12),
+            Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+              TextButton(onPressed: () => a.cancel(item), child: const Text('Cancel')),
+              FilledButton(onPressed: () => a.confirmSettle(item), child: const Text('Record payment')),
+            ]),
+          ]),
+        ),
+    };
+  }
+}
+
+class _GroupCard extends StatelessWidget {
+  const _GroupCard(this.item);
+  final GroupItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.mt;
+    final a = context.watch<AssistantStore>();
+    return switch (item.state) {
+      CardState.done => _Bubble(text: 'Created ${item.name} with ${item.people.join(', ')}. Add bills to it from Split.'),
+      CardState.cancelled => Opacity(opacity: .6, child: _Bubble(text: 'No group created.')),
+      CardState.pending => Container(
+          padding: const EdgeInsets.all(16),
+          decoration: _cardBox(t, border: t.accent.withValues(alpha: .4)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('New group', style: MtText.subtitle(t.muted)),
+            Text(item.name, style: MtText.section(t.ink)),
+            Text('You, ${item.people.join(', ')}', style: MtText.small(t.muted)),
+            const SizedBox(height: 12),
+            Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+              TextButton(onPressed: () => a.cancel(item), child: const Text('Cancel')),
+              FilledButton(onPressed: () => a.createGroup(item), child: const Text('Create group')),
+            ]),
+          ]),
+        ),
+    };
+  }
+}
+
+class _RequestCard extends StatelessWidget {
+  const _RequestCard(this.item);
+  final RequestItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.mt;
+    final sp = context.watch<SplitStore>();
+    final name = sp.nameOf(item.friendId);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _cardBox(t),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('$name owes you ${_rs(context, item.paise)}', style: MtText.section(t.ink)),
+        const SizedBox(height: 4),
+        Text('Pick a tone and send a friendly request with a UPI pay link. Nothing is sent until you choose.', style: MtText.small(t.muted)),
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            onPressed: () => showRequestSheet(context, item.friendId, item.paise),
+            icon: const Icon(Icons.send_rounded),
+            label: const Text('Write request'),
+          ),
+        ),
+      ]),
+    );
   }
 }

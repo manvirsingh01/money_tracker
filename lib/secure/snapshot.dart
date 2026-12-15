@@ -2,26 +2,30 @@ import 'dart:convert';
 
 import '../data/repository.dart';
 import '../models/models.dart';
+import '../split/split_store.dart';
 import '../state/finance_store.dart';
 
-/// Everything that goes into a backup, as JSON bytes. Ask Penny's chat is
-/// not included (it is never stored).
-List<int> buildSnapshot(FinanceStore s) => utf8.encode(jsonEncode({
+/// Everything that goes into a backup, as JSON bytes (expenses, plans,
+/// settings and split bills). Ask Penny's chat is not included (it is never
+/// stored).
+List<int> buildSnapshot(FinanceStore s, {SplitStore? split}) => utf8.encode(jsonEncode({
       'v': 1,
       'expenses': [for (final e in s.expenses) e.toJson()],
       'categories': [for (final c in s.categories) c.toJson()],
       'paymentModes': [for (final m in s.paymentModes) m.toJson()],
       'yearPlans': [for (final p in s.yearPlans) p.toJson()],
       'settings': s.settings.toJson(),
+      'split': ?split?.toJson(),
     }));
 
 class SnapshotData {
-  const SnapshotData(this.expenses, this.categories, this.modes, this.plans, this.settings);
+  const SnapshotData(this.expenses, this.categories, this.modes, this.plans, this.settings, [this.split]);
   final List<Expense> expenses;
   final List<SpendCategory> categories;
   final List<PaymentMode> modes;
   final List<YearPlan> plans;
   final AppSettings settings;
+  final Map<String, dynamic>? split;
 
   String get summary {
     if (expenses.isEmpty) return 'No expenses';
@@ -43,11 +47,13 @@ SnapshotData parseSnapshot(List<int> bytes) {
     list('paymentModes', PaymentMode.fromJson),
     list('yearPlans', YearPlan.fromJson),
     AppSettings.fromJson(j['settings'] is Map ? (j['settings'] as Map).cast<String, dynamic>() : null),
+    j['split'] is Map ? (j['split'] as Map).cast<String, dynamic>() : null,
   );
 }
 
 /// Replaces everything in [store] with the snapshot.
-Future<void> restoreSnapshot(FinanceStore store, SnapshotData d) async {
+Future<void> restoreSnapshot(FinanceStore store, SnapshotData d, {SplitStore? split}) async {
+  if (split != null) await split.restore(d.split);
   final repo = store.repo;
   for (final c in [...store.categories]) {
     if (!d.categories.any((x) => x.id == c.id)) await repo.deleteCategory(c.id);

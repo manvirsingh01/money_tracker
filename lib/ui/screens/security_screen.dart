@@ -8,6 +8,7 @@ import '../../secure/backup_crypto.dart';
 import '../../secure/backup_service.dart';
 import '../../secure/cloud_backup.dart';
 import '../../secure/security_prefs.dart';
+import '../../split/split_store.dart';
 import '../../state/finance_store.dart';
 import '../design/tokens.dart';
 import '../format.dart';
@@ -217,7 +218,7 @@ class _BackupSection extends StatelessWidget {
           FilledButton.icon(
             icon: const Icon(Icons.cloud_upload_outlined),
             onPressed: () => guard(() async {
-              final n = await svc.backupNow(context.read<FinanceStore>());
+              final n = await svc.backupNow(context.read<FinanceStore>(), split: context.read<SplitStore>());
               if (context.mounted) toast(context, 'Backed up · ${(n / 1024).ceil()} KB · encrypted');
             }),
             label: const Text('Back up now'),
@@ -301,7 +302,7 @@ class _BackupSetupScreenState extends State<BackupSetupScreen> {
     setState(() => _busy = true);
     try {
       final svc = BackupService(uid: widget.uid, prefs: context.read<SecurityPrefs>());
-      final n = await svc.finishSetup(context.read<FinanceStore>(), k);
+      final n = await svc.finishSetup(context.read<FinanceStore>(), k, split: context.read<SplitStore>());
       if (!mounted) return;
       toast(context, 'Backed up · ${(n / 1024).ceil()} KB · encrypted');
       Navigator.pop(context);
@@ -540,7 +541,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
         action: 'Restore',
       );
       if (!ok || !mounted) return;
-      await _svc.restore(context.read<FinanceStore>(), snap, bmk, l.seq);
+      await _svc.restore(context.read<FinanceStore>(), snap, bmk, l.seq, split: context.read<SplitStore>());
       if (!mounted) return;
       toast(context, 'Restored ${snap.summary}.');
       Navigator.of(context).popUntil((r) => r.isFirst);

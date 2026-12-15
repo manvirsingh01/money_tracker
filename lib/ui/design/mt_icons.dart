@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The line icons from the design (§6.1, §5.2, §5.3), drawn in a 24 × 24
 /// box with round caps and joins.
-enum MtGlyph { home, insights, plan, ask, plus, close, moon, sun }
+enum MtGlyph { home, insights, plan, split, ask, plus, close, moon, sun }
 
 class MtIcon extends StatelessWidget {
   const MtIcon(this.glyph, {super.key, this.size = 24, this.color, this.stroke = 2});
@@ -96,6 +96,20 @@ class _GlyphPainter extends CustomPainter {
           ..addOval(Rect.fromCircle(center: const Offset(8.2, 10.5), radius: .35))
           ..addOval(Rect.fromCircle(center: const Offset(12, 10.5), radius: .35))
           ..addOval(Rect.fromCircle(center: const Offset(15.8, 10.5), radius: .35));
+      case MtGlyph.split:
+        // A path that forks in two, with arrow heads: "split".
+        path
+          ..moveTo(12, 21)
+          ..lineTo(12, 13)
+          ..lineTo(5.5, 5.5)
+          ..moveTo(12, 13)
+          ..lineTo(18.5, 5.5)
+          ..moveTo(5, 10)
+          ..lineTo(5, 5)
+          ..lineTo(10, 5)
+          ..moveTo(19, 10)
+          ..lineTo(19, 5)
+          ..lineTo(14, 5);
       case MtGlyph.plus:
         path
           ..moveTo(12, 5)
