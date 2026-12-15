@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../config.dart';
 import '../data/seed.dart' show newId;
 import '../models/models.dart';
 import '../state/finance_store.dart';
@@ -160,7 +161,7 @@ class SmsSync {
   static const _enabledKey = 'sms.enabled';
   static const _lastKey = 'sms.lastSync';
 
-  static bool get supported => Platform.isAndroid;
+  static bool get supported => kSmsImportEnabled && Platform.isAndroid;
 
   static Future<bool> isEnabled() async =>
       supported && ((await SharedPreferences.getInstance()).getBool(_enabledKey) ?? false);

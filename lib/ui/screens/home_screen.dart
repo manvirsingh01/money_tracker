@@ -11,6 +11,7 @@ import '../design/penny.dart';
 import '../design/tokens.dart';
 import '../format.dart';
 import '../widgets/common.dart';
+import 'profile_screen.dart';
 import 'shell_scope.dart';
 import 'transaction_editor.dart';
 import 'transactions_screen.dart';
@@ -151,6 +152,12 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             _ThemeButton(dark: t.dark, onTap: scope.toggleTheme),
+            const SizedBox(width: 10),
+            MtPress(
+              semanticLabel: 'Profile and settings',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen())),
+              child: const ProfileAvatar(size: 44),
+            ),
           ]),
         ),
         const SizedBox(height: 26),

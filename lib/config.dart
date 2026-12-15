@@ -26,3 +26,12 @@ const String kGoogleIosClientId = '';
 /// an "Update available" dialog that downloads the APK attached to it.
 /// Leave empty to turn update checks off.
 const String kGithubRepo = 'manvirsingh01/money_tracker';
+
+/// ---------------------------------------------------------------------------
+///  FEATURE FLAGS
+/// ---------------------------------------------------------------------------
+///
+/// Reading bank / UPI payment SMS to add expenses automatically. Off for now:
+/// only CSV / Excel statement import is offered. To turn it back on, set this
+/// to true AND restore the READ_SMS permission in AndroidManifest.xml.
+const bool kSmsImportEnabled = false;

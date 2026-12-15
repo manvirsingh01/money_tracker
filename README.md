@@ -162,7 +162,7 @@ The release notes are shown in the dialog. Sign every release with the **same ke
 ## Features at a glance
 * **First-run setup and app tour:** asks for your monthly salary, currency, budget split and weekly limit, then walks through each tab. You can run it again from **Setup → Run setup & tour again**.
 * **Import transactions** (Setup → Import transactions):
-  * **Bank SMS auto-sync (Android):** reads UPI, card and bank debit alerts on the phone (covers Paytm, PhonePe and Google Pay payments) and adds them each time the app opens. OTPs, offers, failed payments and money received are ignored.
+  * **Bank SMS auto-sync (Android) — currently switched off** (`kSmsImportEnabled` in `lib/config.dart`; also restore `READ_SMS` in the manifest to turn it on): reads UPI, card and bank debit alerts on the phone (covers Paytm, PhonePe and Google Pay payments) and adds them each time the app opens. OTPs, offers, failed payments and money received are ignored.
   * **Statement import:** CSV or Excel files from Paytm or any bank. The header row is detected automatically.
   * Every payment is sorted into Need, Want or Saving: first by how you filed that payee before, then by keywords. Fixing a category teaches the app. Payments already added are skipped, even across SMS and statements.
   * ⚠️ SMS reading (`READ_SMS`) is fine for APKs from GitHub, but Google Play only allows it for default SMS apps. Remove the permission (and the SMS card) before publishing on Play.

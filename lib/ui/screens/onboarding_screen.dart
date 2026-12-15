@@ -62,7 +62,7 @@ const _tour = [
   ]),
   _Tour(MtGlyph.plan, Color(0xFF8E5BD9), 'Plan', 'Make the plan yours.', [
     'Change your salary, split and weekly limit',
-    'Import transactions: auto-add UPI payments from bank SMS, or import a Paytm / bank statement',
+    'Import transactions from a Paytm or bank statement (CSV or Excel)',
     'Edit categories and payment modes, switch dark mode',
   ]),
 ];

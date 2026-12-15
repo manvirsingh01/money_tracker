@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../auth/auth_service.dart';
+import '../../import/importer.dart';
 import '../../logic/analytics.dart';
 import '../../models/models.dart';
 import '../../state/finance_store.dart';
@@ -24,7 +24,6 @@ class PlanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.mt;
     final store = context.watch<FinanceStore>();
-    final auth = context.watch<AuthService>();
     final s = store.settings;
     final fmt = Fmt(s.currencySymbol);
     final year = DateTime.now().year;
@@ -159,7 +158,7 @@ class PlanScreen extends StatelessWidget {
         Rise(
           delay: const Duration(milliseconds: 450),
           child: _Group(children: [
-            _Row(title: 'Import transactions', value: 'Bank SMS, statements', onTap: () => push(const ImportScreen())),
+            _Row(title: 'Import transactions', value: SmsSync.supported ? 'Bank SMS, statements' : 'CSV, Excel statements', onTap: () => push(const ImportScreen())),
             _Row(title: 'Payment modes', value: '${store.paymentModes.length}', onTap: () => push(const PaymentModesScreen())),
             _Row(title: 'Split, salary years & more', onTap: () => push(const SetupScreen())),
             _Row(
@@ -183,32 +182,6 @@ class PlanScreen extends StatelessWidget {
                   }
                 },
               ),
-          ]),
-        ),
-        const SizedBox(height: 14),
-        Rise(
-          delay: const Duration(milliseconds: 500),
-          child: _Group(children: [
-            _Row(
-              title: auth.user?.displayName ?? 'Guest',
-              value: auth.user is GoogleUser ? 'Synced with Google' : 'On this device only',
-              onTap: null,
-            ),
-            _Row(
-              title: auth.user is GoogleUser ? 'Sign out' : 'Leave guest mode',
-              titleColor: t.coral,
-              onTap: () async {
-                final ok = await confirm(
-                  context,
-                  title: auth.user is GoogleUser ? 'Sign out?' : 'Leave guest mode?',
-                  message: auth.user is GoogleUser
-                      ? 'Your data stays in your Google account.'
-                      : 'Your guest data stays on this device and comes back if you continue as guest again.',
-                  action: auth.user is GoogleUser ? 'Sign out' : 'Leave',
-                );
-                if (ok) await auth.signOut();
-              },
-            ),
           ]),
         ),
       ],
@@ -237,12 +210,11 @@ class _Group extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.title, this.value, this.trailing, this.onTap, this.titleColor, this.semanticsToggled});
+  const _Row({required this.title, this.value, this.trailing, this.onTap, this.semanticsToggled});
   final String title;
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final Color? titleColor;
   final bool? semanticsToggled;
 
   @override
@@ -253,7 +225,7 @@ class _Row extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         child: Row(children: [
-          Expanded(child: Text(title, style: MtText.label(titleColor ?? t.ink))),
+          Expanded(child: Text(title, style: MtText.label(t.ink))),
           if (value != null)
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .42),

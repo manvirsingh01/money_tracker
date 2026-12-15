@@ -57,6 +57,14 @@ void main() {
       await tester.tap(nav('Home'));
       await settle();
 
+      // Profile from the avatar in the top corner.
+      await tester.tap(nav('Profile and settings'));
+      await settle();
+      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Import a statement'), findsOneWidget);
+      await tester.pageBack();
+      await settle();
+
       // Add an expense with the keypad.
       final before = store.expenses.length;
       await tester.tap(nav('Add expense'));
