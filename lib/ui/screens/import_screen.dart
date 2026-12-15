@@ -65,23 +65,18 @@ class _ImportScreenState extends State<ImportScreen> {
       );
 
   /// Opens the review screen; returns once the user saved or backed out.
-  Future<void> _review(List<ImportedTxn> found, String source) async {
-    final store = context.read<FinanceStore>();
-    if (store.categories.isEmpty) {
-      _error('Add at least one category (Profile → Categories) before importing.');
-      return;
-    }
-    final plan = planImport(found, store);
-    if (plan.rows.isEmpty) {
-      toast(context,
-          found.isEmpty ? 'No payments found' : 'Nothing new: ${plan.duplicates} already added, ${plan.credits} money received');
-      return;
-    }
-    final added = await Navigator.of(context).push<int>(
-      MaterialPageRoute(builder: (_) => ReviewImportScreen(plan: plan, source: source)),
-    );
-    if (added != null && added > 0 && mounted) toast(context, 'Added $added expenses');
-  }
+  Future<void> _review(List<ImportedTxn> found, String source) => reviewImported(context, found, source);
+
+  Future<void> _paste() => _run(() async {
+        final text = await showPasteSmsSheet(context);
+        if (text == null || !mounted) return;
+        final found = parsePastedSms(text);
+        if (found.isEmpty) {
+          throw const FormatException(
+              "No payments found. Paste the bank or UPI SMS that says an amount was debited or spent, like \"Rs 250 debited from A/c XX1234 to Swiggy\".");
+        }
+        await _review(found, 'SMS');
+      });
 
   Future<void> _toggleSms(bool on) => _run(() async {
         if (!on) {
@@ -221,6 +216,42 @@ class _ImportScreenState extends State<ImportScreen> {
             ),
           const SizedBox(height: 12),
 
+          // ---------------------------------------- SMS, permission-free
+          if (!SmsSync.supported)
+            Card(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                ListTile(
+                  leading: IconBadge(icon: Icons.sms_rounded, color: const Color(0xFF5B3CC4)),
+                  title: const Text('Bank & UPI SMS', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Paste or share payment messages. Penny never reads your inbox.'),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _busy ? null : _paste,
+                      icon: const Icon(Icons.content_paste_rounded),
+                      label: const Text('Paste SMS'),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                const ExpansionTile(
+                  leading: Icon(Icons.ios_share_rounded),
+                  title: Text('Share to Penny'),
+                  childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _HowTo('From Messages', 'Long-press a bank or UPI payment SMS (select several if you like) → Share → Penny.'),
+                    _HowTo('Statements', 'In Paytm, your bank app, email or Files, open a .csv or .xlsx statement → Share → Penny.'),
+                    _HowTo('Many at once', 'Copy several SMS and tap Paste SMS. Put each message on its own line or leave a blank line between them.'),
+                  ],
+                ),
+              ]),
+            ),
+          const SizedBox(height: 12),
+
           // ----------------------------------------------------- statements
           Card(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -254,7 +285,7 @@ class _ImportScreenState extends State<ImportScreen> {
                 children: [
                   _HowTo('Paytm', 'Balance & History → ⋮ / Download statement → pick dates → Excel. Open the email or download and share the file here.'),
                   _HowTo('Your bank', 'Net banking or the bank app → Account statement → choose dates → download as CSV or Excel (XLS/XLSX).'),
-                  _HowTo('PhonePe / Google Pay', 'They only give PDF statements, which can\'t be read. Use your bank\'s statement instead. It has the same UPI payments, or turn on SMS auto-sync.'),
+                  _HowTo('PhonePe / Google Pay', 'They only give PDF statements, which can\'t be read. Use your bank\'s statement instead. It has the same UPI payments. Or share the payment SMS to Penny.'),
                 ],
               ),
             ]),
@@ -264,6 +295,72 @@ class _ImportScreenState extends State<ImportScreen> {
       ]),
     );
   }
+}
+
+/// Opens the review for imported payments; returns once the user saved or
+/// backed out. Used by Choose file, Paste SMS and "Share to Penny".
+Future<void> reviewImported(BuildContext context, List<ImportedTxn> found, String source) async {
+  final store = context.read<FinanceStore>();
+  if (store.categories.isEmpty) {
+    toast(context, 'Add at least one category (Profile → Categories) before importing.');
+    return;
+  }
+  final plan = planImport(found, store);
+  if (plan.rows.isEmpty) {
+    toast(context, found.isEmpty ? 'No payments found' : 'Nothing new: ${plan.duplicates} already added, ${plan.credits} money received');
+    return;
+  }
+  final added = await Navigator.of(context).push<int>(
+    MaterialPageRoute(builder: (_) => ReviewImportScreen(plan: plan, source: source)),
+  );
+  if (added != null && added > 0 && context.mounted) toast(context, added == 1 ? 'Added 1 expense' : 'Added $added expenses');
+}
+
+/// Bottom sheet to paste one or many bank SMS. Returns the text, or null.
+Future<String?> showPasteSmsSheet(BuildContext context) {
+  final ctl = TextEditingController();
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
+      child: SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Paste bank SMS', style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          const Text('One message per line, or a blank line between messages. OTPs and offers are ignored.'),
+          const SizedBox(height: 12),
+          TextField(
+            controller: ctl,
+            minLines: 5,
+            maxLines: 10,
+            maxLength: 100000,
+            autofocus: true,
+            decoration: const InputDecoration(
+              hintText: 'Rs 250 debited from A/c XX1234 on 12-12-26 to VPA swiggy@icici…',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          Row(children: [
+            TextButton.icon(
+              onPressed: () async {
+                final clip = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+                if (clip != null) ctl.text = clip.length > 100000 ? clip.substring(0, 100000) : clip;
+              },
+              icon: const Icon(Icons.content_paste_rounded),
+              label: const Text('Paste from clipboard'),
+            ),
+            const Spacer(),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, ctl.text.trim().isEmpty ? null : ctl.text),
+              child: const Text('Find payments'),
+            ),
+          ]),
+        ]),
+      ),
+    ),
+  );
 }
 
 class _HowTo extends StatelessWidget {
@@ -369,7 +466,7 @@ class _ReviewImportScreenState extends State<ReviewImportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Review ${_rows.length} payments'),
+        title: Text(_rows.length == 1 ? 'Review 1 payment' : 'Review ${_rows.length} payments'),
         actions: [
           TextButton(
             onPressed: () => setState(() {
@@ -464,7 +561,7 @@ class _ReviewImportScreenState extends State<ReviewImportScreen> {
             height: 56,
             child: FilledButton(
               onPressed: _picked.isEmpty || _saving ? null : _save,
-              child: Text(_saving ? 'Adding…' : 'Add ${_picked.length} expenses',
+              child: Text(_saving ? 'Adding…' : (_picked.length == 1 ? 'Add 1 expense' : 'Add ${_picked.length} expenses'),
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
             ),
           ),

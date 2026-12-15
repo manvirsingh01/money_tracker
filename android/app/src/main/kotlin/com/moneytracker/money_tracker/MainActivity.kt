@@ -1,8 +1,13 @@
 package com.moneytracker.money_tracker
 
 import android.Manifest
+import android.content.ContentResolver
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.OpenableColumns
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
@@ -19,8 +24,108 @@ class MainActivity : FlutterActivity() {
     private val requestCode = 4711
     private var pendingPermission: MethodChannel.Result? = null
 
+    // ---------------------------------------------------------------- share
+    // "Share to Penny": bank SMS text or a statement file sent from another
+    // app through Android's share sheet. Nothing is read unless you share it,
+    // so no SMS or storage permission is needed.
+    private var shareChannel: MethodChannel? = null
+    private var pendingShare: Map<String, Any?>? = null
+    private var dartReady = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) captureShare(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureShare(intent)
+    }
+
+    private fun captureShare(intent: Intent?) {
+        val action = intent?.action ?: return
+        if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.take(500_000)
+        val uris = ArrayList<Uri>()
+        if (action == Intent.ACTION_SEND) {
+            streamExtra(intent)?.let { uris.add(it) }
+        } else {
+            streamListExtra(intent)?.let { uris.addAll(it) }
+        }
+        // Clear it so a rotation or relaunch doesn't import the same share twice.
+        intent.action = Intent.ACTION_MAIN
+        Thread {
+            val files = ArrayList<Map<String, Any>>()
+            var error: String? = null
+            for (uri in uris.take(MAX_FILES)) {
+                // Only content:// from the sharing app. file:// could point at
+                // Penny's own private files, so it is refused.
+                if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority == "$packageName.provider") {
+                    error = "That file can't be opened. Save it to Downloads and use Choose file."
+                    continue
+                }
+                try {
+                    val name = displayName(uri) ?: "shared"
+                    val bytes = contentResolver.openInputStream(uri)?.use { input ->
+                        val buf = java.io.ByteArrayOutputStream()
+                        val chunk = ByteArray(64 * 1024)
+                        var total = 0
+                        while (true) {
+                            val n = input.read(chunk)
+                            if (n < 0) break
+                            total += n
+                            if (total > MAX_BYTES) throw IllegalStateException("too big")
+                            buf.write(chunk, 0, n)
+                        }
+                        buf.toByteArray()
+                    }
+                    if (bytes != null) files.add(mapOf("name" to name, "bytes" to bytes))
+                } catch (e: IllegalStateException) {
+                    error = "That file is too big to be a statement (limit 10 MB)."
+                } catch (e: Exception) {
+                    error = "That file couldn't be read."
+                }
+            }
+            val payload = mapOf("text" to text, "files" to files, "error" to error)
+            android.util.Log.i("Penny", "share received: ${files.size} file(s), text=${text != null}, error=${error != null}")
+            runOnUiThread {
+                val ch = shareChannel
+                if (ch != null && dartReady) ch.invokeMethod("shared", payload) else pendingShare = payload
+            }
+        }.start()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun streamExtra(i: Intent): Uri? =
+        if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        else i.getParcelableExtra(Intent.EXTRA_STREAM)
+
+    @Suppress("DEPRECATION")
+    private fun streamListExtra(i: Intent): List<Uri>? =
+        if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        else i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
+
+    private fun displayName(uri: Uri): String? =
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0)?.substringAfterLast('/')?.take(200) else null
+        }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "money_tracker/share").also { ch ->
+            ch.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // Dart asks once it is ready; returns a share that arrived before that.
+                    "takePending" -> {
+                        dartReady = true
+                        result.success(pendingShare)
+                        pendingShare = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "money_tracker/sms").setMethodCallHandler { call, result ->
             when (call.method) {
                 "hasPermission" -> result.success(hasSmsPermission())
@@ -82,5 +187,10 @@ class MainActivity : FlutterActivity() {
             pendingPermission?.success(grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)
             pendingPermission = null
         }
+    }
+
+    companion object {
+        private const val MAX_FILES = 5
+        private const val MAX_BYTES = 10 * 1024 * 1024
     }
 }

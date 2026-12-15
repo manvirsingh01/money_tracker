@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../import/importer.dart';
+import '../../import/share_inbox.dart';
 import '../../state/finance_store.dart';
 import '../../state/ui_state.dart';
 import '../../update/update_service.dart';
@@ -16,6 +17,7 @@ import '../design/tokens.dart';
 import '../widgets/common.dart';
 import 'add_expense_sheet.dart';
 import 'home_screen.dart';
+import 'import_screen.dart' show reviewImported;
 import 'insights_overview.dart';
 import 'onboarding_screen.dart';
 import 'plan_screen.dart';
@@ -26,7 +28,7 @@ class HomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _SmsAutoSync(child: UpdateGate(child: _Shell()));
+    return const _ShareReceiver(child: _SmsAutoSync(child: UpdateGate(child: _Shell())));
   }
 }
 
@@ -73,6 +75,76 @@ class _SmsAutoSyncState extends State<_SmsAutoSync> with WidgetsBindingObserver 
       // Permission revoked or inbox unreadable: try again next time.
     } finally {
       _running = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Handles "Share to Penny": bank SMS or statement files shared from another
+/// app open the import review. Shares that arrive before data has loaded or
+/// before first-run setup is done wait until then.
+class _ShareReceiver extends StatefulWidget {
+  const _ShareReceiver({required this.child});
+  final Widget child;
+
+  @override
+  State<_ShareReceiver> createState() => _ShareReceiverState();
+}
+
+class _ShareReceiverState extends State<_ShareReceiver> {
+  final _queue = <SharedPayload>[];
+  bool _busy = false;
+  FinanceStore? _store;
+
+  @override
+  void initState() {
+    super.initState();
+    ShareInbox.listen((p) {
+      _queue.add(p);
+      _drain();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final store = context.read<FinanceStore>();
+    if (!identical(store, _store)) {
+      _store?.removeListener(_drain);
+      _store = store..addListener(_drain);
+    }
+  }
+
+  @override
+  void dispose() {
+    _store?.removeListener(_drain);
+    ShareInbox.stop();
+    super.dispose();
+  }
+
+  Future<void> _drain() async {
+    final store = _store;
+    if (_busy || !mounted || _queue.isEmpty || store == null) return;
+    if (!store.ready || !store.settings.onboarded) return; // after setup
+    _busy = true;
+    try {
+      while (_queue.isNotEmpty && mounted) {
+        final p = _queue.removeAt(0);
+        try {
+          final found = await ShareInbox.parse(p);
+          if (!mounted) return;
+          Navigator.of(context).popUntil((r) => r.isFirst);
+          await reviewImported(context, found, p.files.isNotEmpty ? 'statement' : 'SMS');
+        } on FormatException catch (e) {
+          if (mounted) toast(context, e.message);
+        } catch (_) {
+          if (mounted) toast(context, "Couldn't read what was shared.");
+        }
+      }
+    } finally {
+      _busy = false;
     }
   }
 

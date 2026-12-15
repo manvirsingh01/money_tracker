@@ -203,4 +203,28 @@ Date,Time,Transaction Details,Other Transaction Details (UPI ID or A/c No),Your 
       expect(c.paymentMode(txn('X', 'Sent Rs.80 to abc@ybl'))!.id, 'pm-upi');
     });
   });
+
+  group('pasted SMS', () {
+    final today = DateTime(2026, 12, 15);
+    test('several messages, each with its own date', () {
+      const text = 'Rs.250.00 debited from A/c XX1234 on 12-12-26 to VPA swiggy@icici UPI Ref 634512345678\n\n'
+          'Your OTP is 123456\n\n'
+          'INR 1,200 spent on HDFC Bank Card XX9876 at DMART on 03Dec26. Avl bal 5000';
+      final r = parsePastedSms(text, today: today);
+      expect(r.length, 2);
+      expect(r[0].amount, 250);
+      expect(r[0].date, DateTime(2026, 12, 12));
+      expect(r[1].amount, 1200);
+      expect(r[1].date, DateTime(2026, 12, 3));
+    });
+    test('one per line, and no date means today', () {
+      const text = 'Rs 99 debited from a/c XX12 to Zomato UPI Ref 112233445566\nRs 40 debited from a/c XX12 to Chai Point UPI Ref 998877665544';
+      final r = parsePastedSms(text, today: today);
+      expect(r.map((t) => t.amount), [99, 40]);
+      expect(r.every((t) => t.date == DateTime(2026, 12, 15)), isTrue);
+    });
+    test('future dates are ignored', () {
+      expect(dateInSms('debited on 20-12-26', today), isNull);
+    });
+  });
 }

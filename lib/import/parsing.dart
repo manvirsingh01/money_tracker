@@ -419,3 +419,47 @@ List<List<String>> parseCsv(String text) {
   if (row.any((c) => c.trim().isNotEmpty)) rows.add(row);
   return rows;
 }
+
+// ------------------------------------------------------------ pasted / shared SMS
+
+final _dateInText = RegExp(
+    r'\b(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{1,2}[\s\-/]?[A-Za-z]{3,9}[\s\-/,]*\d{2,4})\b');
+
+/// The transaction date written inside an SMS ("on 12-12-26", "dt 03Dec26"),
+/// if any. Dates in the future or more than two years back are ignored.
+DateTime? dateInSms(String text, DateTime today) {
+  final t0 = DateTime(today.year, today.month, today.day);
+  for (final m in _dateInText.allMatches(text)) {
+    final d = parseFlexibleDate(m[1]);
+    if (d == null) continue;
+    if (d.isAfter(t0) || t0.difference(d).inDays > 730) continue;
+    return d;
+  }
+  return null;
+}
+
+/// Reads bank SMS that you pasted or shared into the app: one message, or many
+/// separated by blank lines (or one per line). No SMS permission is involved:
+/// only the text you chose to share is read. Each message's own date is used
+/// when it has one, otherwise [today].
+List<ImportedTxn> parsePastedSms(String text, {DateTime? today}) {
+  final now = today ?? DateTime.now();
+  final clean = text.replaceAll('\r\n', '\n').trim();
+  if (clean.isEmpty) return const [];
+  if (clean.length > 500000) throw const FormatException('That is too much text at once. Paste fewer messages.');
+
+  ImportedTxn? one(String msg) {
+    final d = dateInSms(msg, now) ?? DateTime(now.year, now.month, now.day);
+    return parseBankSms(msg, d);
+  }
+
+  List<ImportedTxn> parseChunks(Iterable<String> chunks) =>
+      [for (final c in chunks.map((c) => c.trim()).where((c) => c.isNotEmpty)) ?one(c)];
+
+  final byBlank = clean.split(RegExp(r'\n\s*\n'));
+  if (byBlank.length > 1) return parseChunks(byBlank);
+  // A single block: either one multi-line SMS or one message per line.
+  final perLine = parseChunks(clean.split('\n'));
+  if (perLine.length >= 2) return perLine;
+  return parseChunks([clean.replaceAll('\n', ' ')]);
+}
