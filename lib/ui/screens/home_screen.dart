@@ -47,6 +47,9 @@ import 'transactions_screen.dart';
       : want.actual <= want.budget * .5
           ? 'Wants are way under budget'
           : 'Wants are on track';
+  if (save.budget > 0 && save.actual <= 0) {
+    return (mood: PennyMood.happy, says: '$wantPart. No savings logged for $monthName yet. Put some aside when you can.');
+  }
   final savePart = save.budget <= 0 || save.actual >= save.budget
       ? 'savings are done for $monthName'
       : '${(save.actual / save.budget * 100).round()}% of savings are in for $monthName';

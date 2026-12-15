@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../auth/auth_service.dart';
+import '../../logic/validation.dart';
 import '../../models/models.dart';
 import '../../state/finance_store.dart';
 import '../format.dart';
@@ -142,7 +143,7 @@ class SetupScreen extends StatelessWidget {
                   trailing: const Icon(Icons.edit_rounded),
                   onTap: () async {
                     final v = await askNumber(context, 'Weekly limit', s.weeklyLimit);
-                    if (v != null) store.saveSettings(s.copyWith(weeklyLimit: v));
+                    if (v != null && context.mounted) await saveSettingsOrToast(context, s.copyWith(weeklyLimit: v));
                   },
                 ),
                 ListTile(
@@ -151,8 +152,8 @@ class SetupScreen extends StatelessWidget {
                   subtitle: Text('${s.growthRate.toStringAsFixed(1)}% (used to project future years)'),
                   trailing: const Icon(Icons.edit_rounded),
                   onTap: () async {
-                    final v = await askNumber(context, 'Growth % per year', s.growthRate);
-                    if (v != null) store.saveSettings(s.copyWith(growthRate: v));
+                    final v = await askNumber(context, 'Growth % per year', s.growthRate, max: 100);
+                    if (v != null && context.mounted) await saveSettingsOrToast(context, s.copyWith(growthRate: v));
                   },
                 ),
                 ListTile(
@@ -163,7 +164,7 @@ class SetupScreen extends StatelessWidget {
                       ChoiceChip(
                         label: Text(c),
                         selected: s.currencySymbol == c,
-                        onSelected: (_) => store.saveSettings(s.copyWith(currencySymbol: c)),
+                        onSelected: (_) => saveSettingsOrToast(context, s.copyWith(currencySymbol: c)),
                         visualDensity: VisualDensity.compact,
                       ),
                   ]),
@@ -183,7 +184,7 @@ class SetupScreen extends StatelessWidget {
                     ButtonSegment(value: 'dark', label: Text('Dark'), icon: Icon(Icons.dark_mode_rounded)),
                   ],
                   selected: {s.themeMode},
-                  onSelectionChanged: (v) => store.saveSettings(s.copyWith(themeMode: v.first)),
+                  onSelectionChanged: (v) => saveSettingsOrToast(context, s.copyWith(themeMode: v.first)),
                 ),
               ]),
             ),
@@ -308,12 +309,18 @@ class SetupScreen extends StatelessWidget {
           type: MaterialType.transparency,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (b == null)
-              TextField(controller: yearCtl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Year')),
+              TextField(
+                controller: yearCtl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
+                decoration: const InputDecoration(labelText: 'Year'),
+              ),
             const SizedBox(height: 8),
             TextField(
               controller: salCtl,
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: kAmountFormatters,
               decoration: InputDecoration(
                 labelText: 'Monthly salary',
                 hintText: b?.projected == true ? 'Projected ${b!.salary.toStringAsFixed(0)}' : null,
@@ -332,12 +339,28 @@ class SetupScreen extends StatelessWidget {
       await store.deleteYearPlan(b!.year);
     } else if (result == 'save') {
       final y = int.tryParse(yearCtl.text.trim());
-      final sal = double.tryParse(salCtl.text.trim());
-      if (y != null) await store.saveYearPlan(YearPlan(year: y, salary: sal));
+      final raw = salCtl.text.trim();
+      final sal = raw.isEmpty ? null : parseNumberInput(raw);
+      if (y == null || y < 2000 || y > 2100) {
+        if (context.mounted) toast(context, 'Enter a year between 2000 and 2100');
+        return;
+      }
+      if (raw.isNotEmpty && sal == null) {
+        if (context.mounted) toast(context, 'Enter the salary as a plain number, like 65000');
+        return;
+      }
+      try {
+        await store.saveYearPlan(YearPlan(year: y, salary: sal));
+      } catch (_) {
+        if (context.mounted) toast(context, 'Could not save the salary. Please try again.');
+      }
     }
   }
 
-  static Future<double?> askNumber(BuildContext context, String title, double initial) async {
+  /// Asks for a number. Only plain, finite values in `0..max` are returned
+  /// (no NaN / Infinity / exponents); anything else shows a message and
+  /// returns null (security audit #1).
+  static Future<double?> askNumber(BuildContext context, String title, double initial, {double max = kMaxAmount}) async {
     final ctl = TextEditingController(text: initial % 1 == 0 ? initial.toInt().toString() : '$initial');
     final r = await showAdaptiveDialog<bool>(
       context: context,
@@ -345,7 +368,12 @@ class SetupScreen extends StatelessWidget {
         title: Text(title),
         content: Material(
           type: MaterialType.transparency,
-          child: TextField(controller: ctl, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+          child: TextField(
+            controller: ctl,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: kAmountFormatters,
+          ),
         ),
         actions: [
           adaptiveAction(ctx, label: 'Cancel', onPressed: () => Navigator.pop(ctx, false)),
@@ -353,7 +381,12 @@ class SetupScreen extends StatelessWidget {
         ],
       ),
     );
-    return r == true ? double.tryParse(ctl.text.trim()) : null;
+    if (r != true) return null;
+    final v = parseNumberInput(ctl.text, max: max);
+    if (v == null && context.mounted) {
+      toast(context, 'Enter a number between 0 and ${max >= kMaxAmount ? 'a sensible amount' : max.toStringAsFixed(0)}');
+    }
+    return v;
   }
 }
 
@@ -381,7 +414,7 @@ class _SplitCardState extends State<_SplitCard> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final s = (100 - _n - _w).clamp(0, 100).toDouble();
-    void commit() => context.read<FinanceStore>().saveSettings(
+    void commit() => saveSettingsOrToast(context, 
           widget.settings.copyWith(split: BudgetSplit(needs: _n, wants: _w, savings: 100 - _n - _w)),
         );
     Widget row(String label, double v, Color c, ValueChanged<double>? onChanged, double max) => Row(children: [

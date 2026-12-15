@@ -166,6 +166,7 @@ abstract final class MtText {
 
 /// "₹22.8K" style short amounts used in bucket rows and charts.
 String shortMoney(String symbol, num v) {
+  if (!v.isFinite) return '${symbol}0'; // NaN.round() would throw (audit #11)
   final a = v.abs();
   final sign = v < 0 ? '-' : '';
   if (a >= 100000) {

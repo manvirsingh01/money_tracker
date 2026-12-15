@@ -13,7 +13,7 @@ import 'repository.dart';
 ///
 /// Firestore keeps an offline cache, so the app keeps working without network
 /// and syncs when the connection returns.
-class FirestoreRepository implements FinanceRepository {
+class FirestoreRepository with BadRecordCounter implements FinanceRepository {
   FirestoreRepository(this.uid, {FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
 
   final String uid;
@@ -23,7 +23,7 @@ class FirestoreRepository implements FinanceRepository {
   CollectionReference<Map<String, dynamic>> _col(String name) => _user.collection(name);
 
   Stream<List<T>> _watch<T>(String name, T Function(Map<String, dynamic>) f) =>
-      _col(name).snapshots().map((s) => s.docs.map((d) => f(d.data())).toList());
+      _col(name).snapshots().map((s) => parseAll(s.docs.map((d) => d.data()), f, onBad: countBad));
 
   @override
   Stream<List<Expense>> watchExpenses() => _watch('expenses', Expense.fromJson);
@@ -36,12 +36,20 @@ class FirestoreRepository implements FinanceRepository {
   @override
   Stream<AppSettings> watchSettings() => _user
       .snapshots()
-      .map((d) => AppSettings.fromJson((d.data()?['settings'] as Map?)?.cast<String, dynamic>()));
+      .map((d) {
+        final raw = d.data()?['settings'];
+        try {
+          return AppSettings.fromJson(raw is Map ? raw.cast<String, dynamic>() : null);
+        } catch (_) {
+          countBad();
+          return const AppSettings();
+        }
+      });
 
   @override
-  Future<void> upsertExpense(Expense e) => _col('expenses').doc(e.id).set(e.toJson());
+  Future<void> upsertExpense(Expense e) => _col('expenses').doc(_safeId(e.id)).set(e.toJson());
   @override
-  Future<void> deleteExpense(String id) => _col('expenses').doc(id).delete();
+  Future<void> deleteExpense(String id) => _col('expenses').doc(_safeId(id)).delete();
 
   @override
   Future<void> addExpenses(List<Expense> items) async {
@@ -49,7 +57,7 @@ class FirestoreRepository implements FinanceRepository {
     for (var i = 0; i < items.length; i += 400) {
       final batch = _db.batch();
       for (final e in items.skip(i).take(400)) {
-        batch.set(_col('expenses').doc(e.id), e.toJson());
+        batch.set(_col('expenses').doc(_safeId(e.id)), e.toJson());
       }
       await batch.commit();
     }
@@ -68,14 +76,14 @@ class FirestoreRepository implements FinanceRepository {
   }
 
   @override
-  Future<void> upsertCategory(SpendCategory c) => _col('categories').doc(c.id).set(c.toJson());
+  Future<void> upsertCategory(SpendCategory c) => _col('categories').doc(_safeId(c.id)).set(c.toJson());
   @override
-  Future<void> deleteCategory(String id) => _col('categories').doc(id).delete();
+  Future<void> deleteCategory(String id) => _col('categories').doc(_safeId(id)).delete();
 
   @override
-  Future<void> upsertPaymentMode(PaymentMode m) => _col('paymentModes').doc(m.id).set(m.toJson());
+  Future<void> upsertPaymentMode(PaymentMode m) => _col('paymentModes').doc(_safeId(m.id)).set(m.toJson());
   @override
-  Future<void> deletePaymentMode(String id) => _col('paymentModes').doc(id).delete();
+  Future<void> deletePaymentMode(String id) => _col('paymentModes').doc(_safeId(id)).delete();
 
   @override
   Future<void> upsertYearPlan(YearPlan p) => _col('yearPlans').doc('${p.year}').set(p.toJson());
@@ -84,6 +92,15 @@ class FirestoreRepository implements FinanceRepository {
 
   @override
   Future<void> saveSettings(AppSettings s) => _user.set({'settings': s.toJson()}, SetOptions(merge: true));
+
+  /// Document ids come from the app (`newId`), but never let one contain a
+  /// path separator and escape the user's own tree.
+  static String _safeId(String id) {
+    if (id.isEmpty || id.contains('/') || id == '.' || id == '..' || id.length > 128) {
+      throw ArgumentError.value(id, 'id', 'not a valid document id');
+    }
+    return id;
+  }
 
   @override
   Future<bool> isFresh() async {

@@ -121,7 +121,7 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
       setState(() => _revealColor = (dark ? MtColors.light : MtColors.darkTheme).bg);
       _reveal.forward(from: 0);
     }
-    store.saveSettings(store.settings.copyWith(themeMode: dark ? 'light' : 'dark'));
+    saveSettingsOrToast(context, store.settings.copyWith(themeMode: dark ? 'light' : 'dark'));
   }
 
   Future<void> _add() async {
@@ -183,7 +183,7 @@ class _ShellState extends State<_Shell> with TickerProviderStateMixin {
           // 3. Content.
           Positioned.fill(
             child: !store.ready
-                ? Center(child: Penny(mood: PennyMood.sleepy, size: 96))
+                ? _Loading(store: store)
                 : AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
                     child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]),
@@ -349,4 +349,39 @@ class _ConfettiPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ConfettiPainter o) => o.t != t;
+}
+
+
+/// Shown while data loads. If loading fails or takes too long, explains it
+/// and offers Retry instead of spinning forever (security audit #4).
+class _Loading extends StatelessWidget {
+  const _Loading({required this.store});
+  final FinanceStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final stuck = store.timedOut || store.error != null;
+    if (!stuck) return Center(child: Penny(mood: PennyMood.sleepy, size: 96));
+    final t = context.mt;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Penny(mood: PennyMood.worried, size: 96),
+          const SizedBox(height: 16),
+          Text("Couldn't load your data", style: MtText.section(t.ink), textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(
+            store.error != null
+                ? 'Check your connection and try again.'
+                : 'This is taking longer than usual. Check your connection and try again.',
+            style: MtText.bodyLarge(t.muted),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          FilledButton(onPressed: store.retry, child: const Text('Retry')),
+        ]),
+      ),
+    );
+  }
 }

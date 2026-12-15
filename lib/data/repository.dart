@@ -33,3 +33,26 @@ abstract class FinanceRepository {
 
   void dispose() {}
 }
+
+/// Turns stored maps into models, skipping any record that can't be read
+/// (wrong types, no id, bad date) instead of failing the whole list, so one
+/// damaged record never stops the app from loading (security audit #3).
+/// [onBad] is called once per skipped record.
+List<T> parseAll<T>(Iterable<Object?> raw, T Function(Map<String, dynamic>) fromJson, {void Function()? onBad}) {
+  final out = <T>[];
+  for (final r in raw) {
+    try {
+      if (r is! Map) throw const BadRecord('not an object');
+      out.add(fromJson(r.cast<String, dynamic>()));
+    } catch (_) {
+      onBad?.call();
+    }
+  }
+  return out;
+}
+
+/// Counts records skipped while loading, so the app can tell the user.
+mixin BadRecordCounter {
+  int badRecords = 0;
+  void countBad() => badRecords++;
+}

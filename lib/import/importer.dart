@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
+import 'package:archive/archive.dart';
 import 'package:excel/excel.dart' as xl;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -89,9 +91,24 @@ class StatementImport {
     );
     final f = files.firstOrNull;
     if (f == null) return null;
+    final size = await f.length();
+    if (size != null && size > maxFileBytes) throw const FormatException(_tooBig);
     final bytes = await f.xFile.readAsBytes();
-    return parseFile(f.name, bytes);
+    if (bytes.length > maxFileBytes) throw const FormatException(_tooBig);
+    final name = f.name;
+    // Parse on a background isolate: decoding a large .xlsx on the UI thread
+    // froze the app long enough for Android to report "Penny isn't
+    // responding" (the import crash), and keeps a hostile file from hanging
+    // the UI (security audit #11).
+    return Isolate.run(() => parseFile(name, bytes), debugName: 'statement-import');
   }
+
+  /// Statements are a few hundred KB; anything bigger is refused.
+  static const maxFileBytes = 10 * 1024 * 1024;
+
+  /// Unzipped size limit for .xlsx, so a tiny "zip bomb" can't exhaust memory.
+  static const maxUnzippedBytes = 80 * 1024 * 1024;
+  static const _tooBig = 'This file is too big to be a statement (limit 10 MB). Export a shorter date range and try again.';
 
   static List<ImportedTxn> parseFile(String name, List<int> bytes) {
     final ext = name.toLowerCase().split('.').last;
@@ -121,7 +138,15 @@ class StatementImport {
   }
 
   static List<List<String>> excelRows(List<int> bytes) {
-    final book = xl.Excel.decodeBytes(bytes);
+    _checkZip(bytes);
+    final xl.Excel book;
+    try {
+      book = xl.Excel.decodeBytes(bytes);
+    } on FormatException {
+      rethrow;
+    } catch (_) {
+      throw const FormatException("This Excel file couldn't be read. Open it, save it again as .xlsx or .csv, and import that.");
+    }
     final out = <List<String>>[];
     for (final sheet in book.tables.values) {
       for (final r in sheet.rows) {
@@ -203,5 +228,23 @@ class SmsSync {
     if (items.isNotEmpty) await store.addExpenses(items);
     await (await SharedPreferences.getInstance()).setInt(_lastKey, now.millisecondsSinceEpoch);
     return items.length;
+  }
+}
+
+/// Reads the zip directory (no decompression) and refuses archives that
+/// would expand to more than [StatementImport.maxUnzippedBytes].
+void _checkZip(List<int> bytes) {
+  final Archive zip;
+  try {
+    zip = ZipDecoder().decodeBytes(bytes, verify: false);
+  } catch (_) {
+    throw const FormatException("This isn't a valid .xlsx file. Save it again as .xlsx or .csv and import that.");
+  }
+  var total = 0;
+  for (final f in zip.files) {
+    total += f.size;
+    if (total > StatementImport.maxUnzippedBytes) {
+      throw const FormatException('This spreadsheet is too large to import. Export a shorter date range and try again.');
+    }
   }
 }

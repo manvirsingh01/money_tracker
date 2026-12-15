@@ -4,15 +4,59 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import 'local_cipher.dart';
 import 'repository.dart';
 
 /// Stores everything on the device as JSON in SharedPreferences.
 /// Used for "Continue without account" and whenever Firebase isn't configured.
-class LocalRepository implements FinanceRepository {
-  LocalRepository(this._prefs, {String namespace = 'guest'}) : _ns = 'mt.$namespace.';
+///
+/// With a [LocalCipher] every value is AES-GCM encrypted (security audit #6);
+/// data written by older, unencrypted builds is read and re-encrypted.
+/// Damaged records are skipped instead of crashing the app (audit #3).
+class LocalRepository with BadRecordCounter implements FinanceRepository {
+  LocalRepository(this._prefs, {String namespace = 'guest', LocalCipher? cipher})
+      : _ns = 'mt.$namespace.',
+        // ignore: prefer_initializing_formals
+        _cipher = cipher;
 
   final SharedPreferences _prefs;
   final String _ns;
+  final LocalCipher? _cipher;
+
+  /// Every key this repository writes, for wiping guest data on sign-out.
+  static const keys = ['expenses', 'categories', 'paymentModes', 'yearPlans', 'settings'];
+
+  /// Removes all guest data from the device (security audit #9).
+  static Future<void> wipe(SharedPreferences prefs, {String namespace = 'guest'}) async {
+    for (final k in prefs.getKeys().where((k) => k.startsWith('mt.$namespace.')).toList()) {
+      await prefs.remove(k);
+    }
+  }
+
+  /// Reads and, if needed, decrypts one value. Returns null when missing or
+  /// unreadable (tampered, or encrypted with a key this device doesn't have).
+  String? _readRaw(String key) {
+    final raw = _prefs.getString('$_ns$key');
+    if (raw == null) return null;
+    if (!LocalCipher.isEncrypted(raw)) {
+      // Plain JSON from an older build: encrypt it in place.
+      if (_cipher != null) _prefs.setString('$_ns$key', _cipher.encrypt(raw));
+      return raw;
+    }
+    if (_cipher == null) {
+      countBad();
+      return null;
+    }
+    try {
+      return _cipher.decrypt(raw);
+    } catch (_) {
+      countBad();
+      return null;
+    }
+  }
+
+  Future<void> _writeRaw(String key, String json) =>
+      _prefs.setString('$_ns$key', _cipher == null ? json : _cipher.encrypt(json));
 
   final _expenses = StreamController<List<Expense>>.broadcast();
   final _categories = StreamController<List<SpendCategory>>.broadcast();
@@ -20,22 +64,33 @@ class LocalRepository implements FinanceRepository {
   final _plans = StreamController<List<YearPlan>>.broadcast();
   final _settings = StreamController<AppSettings>.broadcast();
 
-  List<Map<String, dynamic>> _readList(String key) {
-    final raw = _prefs.getString('$_ns$key');
-    if (raw == null) return [];
-    return (jsonDecode(raw) as List).cast<Map>().map((m) => m.cast<String, dynamic>()).toList();
+  List<Object?> _readList(String key) {
+    final raw = _readRaw(key);
+    if (raw == null) return const [];
+    try {
+      final v = jsonDecode(raw);
+      if (v is List) return v;
+    } catch (_) {}
+    countBad();
+    return const [];
   }
 
-  Future<void> _writeList(String key, List<Map<String, dynamic>> list) =>
-      _prefs.setString('$_ns$key', jsonEncode(list));
+  Future<void> _writeList(String key, List<Map<String, dynamic>> list) => _writeRaw(key, jsonEncode(list));
 
-  List<Expense> get _allExpenses => _readList('expenses').map(Expense.fromJson).toList();
-  List<SpendCategory> get _allCategories => _readList('categories').map(SpendCategory.fromJson).toList();
-  List<PaymentMode> get _allModes => _readList('paymentModes').map(PaymentMode.fromJson).toList();
-  List<YearPlan> get _allPlans => _readList('yearPlans').map(YearPlan.fromJson).toList();
+  List<Expense> get _allExpenses => parseAll(_readList('expenses'), Expense.fromJson, onBad: countBad);
+  List<SpendCategory> get _allCategories => parseAll(_readList('categories'), SpendCategory.fromJson, onBad: countBad);
+  List<PaymentMode> get _allModes => parseAll(_readList('paymentModes'), PaymentMode.fromJson, onBad: countBad);
+  List<YearPlan> get _allPlans => parseAll(_readList('yearPlans'), YearPlan.fromJson, onBad: countBad);
   AppSettings get _currentSettings {
-    final raw = _prefs.getString('${_ns}settings');
-    return AppSettings.fromJson(raw == null ? null : (jsonDecode(raw) as Map).cast<String, dynamic>());
+    final raw = _readRaw('settings');
+    if (raw == null) return const AppSettings();
+    try {
+      final v = jsonDecode(raw);
+      return AppSettings.fromJson(v is Map ? v.cast<String, dynamic>() : null);
+    } catch (_) {
+      countBad();
+      return const AppSettings();
+    }
   }
 
   Stream<T> _withInitial<T>(StreamController<T> c, T Function() initial) async* {
@@ -121,7 +176,7 @@ class LocalRepository implements FinanceRepository {
 
   @override
   Future<void> saveSettings(AppSettings s) async {
-    await _prefs.setString('${_ns}settings', jsonEncode(s.toJson()));
+    await _writeRaw('settings', jsonEncode(s.toJson()));
     _settings.add(s);
   }
 

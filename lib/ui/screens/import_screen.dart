@@ -67,6 +67,10 @@ class _ImportScreenState extends State<ImportScreen> {
   /// Opens the review screen; returns once the user saved or backed out.
   Future<void> _review(List<ImportedTxn> found, String source) async {
     final store = context.read<FinanceStore>();
+    if (store.categories.isEmpty) {
+      _error('Add at least one category (Profile → Categories) before importing.');
+      return;
+    }
     final plan = planImport(found, store);
     if (plan.rows.isEmpty) {
       toast(context,

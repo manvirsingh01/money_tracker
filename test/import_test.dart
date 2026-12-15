@@ -182,6 +182,19 @@ Date,Time,Transaction Details,Other Transaction Details (UPI ID or A/c No),Your 
       expect(c.categorize(txn('Sharma Kirana')).category.id, 'cat-life'); // matched by word
     });
 
+    test('unknown payees never fall back to a savings category', () {
+      // Lots of savings history (e.g. after an earlier import) must not
+      // pull every unknown payee into "Future Me".
+      final history = [
+        for (var i = 0; i < 20; i++)
+          Expense(id: 's$i', date: DateTime(2026, 12, 1), description: 'Payee $i', categoryId: 'cat-future', amount: 10, paymentModeId: 'pm-upi', type: SpendType.saving),
+      ];
+      final c = Categorizer(categories: defaultCategories, paymentModes: defaultPaymentModes, history: history);
+      final r = c.categorize(txn('Someone Unknown'));
+      expect(r.confident, isFalse);
+      expect(r.category.type, isNot(SpendType.saving));
+    });
+
     test('payment mode from the text', () {
       final c = Categorizer(categories: defaultCategories, paymentModes: defaultPaymentModes, history: const []);
       expect(c.paymentMode(txn('X', 'spent on Credit Card XX12'))!.id, 'pm-cc');

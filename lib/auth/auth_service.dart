@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
+import '../data/local_repository.dart';
 
 /// Who is using the app right now.
 sealed class AppUser {
@@ -119,7 +120,11 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signOut() async {
+  /// Signs out. With [eraseGuestData] every guest record on this device is
+  /// deleted, so the next person to tap "Continue as guest" starts empty
+  /// (security audit #9).
+  Future<void> signOut({bool eraseGuestData = false}) async {
+    if (eraseGuestData) await LocalRepository.wipe(prefs);
     if (_user is GoogleUser) {
       await FirebaseAuth.instance.signOut();
       try {

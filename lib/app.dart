@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth/auth_service.dart';
 import 'data/firestore_repository.dart';
+import 'data/local_cipher.dart';
 import 'data/local_repository.dart';
 import 'models/models.dart';
 import 'state/finance_store.dart';
@@ -14,10 +15,13 @@ import 'ui/screens/sign_in_screen.dart';
 import 'ui/theme.dart';
 
 class MoneyTrackerApp extends StatelessWidget {
-  const MoneyTrackerApp({super.key, required this.auth, required this.prefs});
+  const MoneyTrackerApp({super.key, required this.auth, required this.prefs, this.cipher});
 
   final AuthService auth;
   final SharedPreferences prefs;
+
+  /// Encrypts guest data on this device; null keeps it as plain JSON.
+  final LocalCipher? cipher;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class MoneyTrackerApp extends StatelessWidget {
           providers: [
             ChangeNotifierProvider<FinanceStore>(
               create: (_) => FinanceStore(
-                user is GoogleUser ? FirestoreRepository(user.storageKey) : LocalRepository(prefs),
+                user is GoogleUser ? FirestoreRepository(user.storageKey) : LocalRepository(prefs, cipher: cipher),
               ),
             ),
             // Above the navigator so pushed screens (all expenses, details) share the month.

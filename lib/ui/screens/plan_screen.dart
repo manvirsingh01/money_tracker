@@ -142,7 +142,7 @@ class PlanScreen extends StatelessWidget {
               value: fmt.money(s.weeklyLimit),
               onTap: () async {
                 final v = await SetupScreen.askNumber(context, 'Weekly limit', s.weeklyLimit);
-                if (v != null) await store.saveSettings(s.copyWith(weeklyLimit: v));
+                if (v != null && context.mounted) await saveSettingsOrToast(context, s.copyWith(weeklyLimit: v));
               },
             ),
             _Row(title: 'Categories', value: '${store.categories.length}', onTap: () => push(const CategoriesScreen())),

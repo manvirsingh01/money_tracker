@@ -1,3 +1,5 @@
+import '../logic/validation.dart';
+
 // Core data models. They mirror the columns of the original Excel template:
 //  * Setup tab               -> YearPlan, SpendCategory, PaymentMode, AppSettings
 //  * Daily Expense Tracker   -> Expense
@@ -51,12 +53,12 @@ class SpendCategory {
       {'id': id, 'name': name, 'type': type.label, 'color': color, 'icon': icon, 'order': order};
 
   factory SpendCategory.fromJson(Map<String, dynamic> j) => SpendCategory(
-        id: j['id'] as String,
-        name: j['name'] as String? ?? '',
-        type: SpendType.parse(j['type'] as String?),
-        color: (j['color'] as num?)?.toInt() ?? 0xFF6750A4,
-        icon: j['icon'] is String ? j['icon'] as String : 'category',
-        order: (j['order'] as num?)?.toInt() ?? 0,
+        id: _id(j) ?? (throw const BadRecord('category without id')),
+        name: _str(j['name']),
+        type: SpendType.parse(j['type'] is String ? j['type'] as String : null),
+        color: _int(j['color'], 0xFF6750A4),
+        icon: _str(j['icon'], 'category'),
+        order: _int(j['order'], 0),
       );
 }
 
@@ -80,11 +82,11 @@ class PaymentMode {
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'color': color, 'icon': icon, 'order': order};
 
   factory PaymentMode.fromJson(Map<String, dynamic> j) => PaymentMode(
-        id: j['id'] as String,
-        name: j['name'] as String? ?? '',
-        color: (j['color'] as num?)?.toInt() ?? 0xFF006A6A,
-        icon: j['icon'] is String ? j['icon'] as String : 'category',
-        order: (j['order'] as num?)?.toInt() ?? 0,
+        id: _id(j) ?? (throw const BadRecord('payment mode without id')),
+        name: _str(j['name']),
+        color: _int(j['color'], 0xFF006A6A),
+        icon: _str(j['icon'], 'category'),
+        order: _int(j['order'], 0),
       );
 }
 
@@ -152,18 +154,22 @@ class Expense {
         if (sourceRef != null) 'sourceRef': sourceRef,
       };
 
-  factory Expense.fromJson(Map<String, dynamic> j) => Expense(
-        id: j['id'] as String,
-        date: DateTime.parse(j['date'] as String),
-        description: j['description'] as String? ?? '',
-        categoryId: j['categoryId'] as String? ?? '',
-        amount: (j['amount'] as num?)?.toDouble() ?? 0,
-        paymentModeId: j['paymentModeId'] as String? ?? '',
-        type: SpendType.parse(j['type'] as String?),
-        notes: j['notes'] as String? ?? '',
-        createdAt: DateTime.tryParse(j['createdAt'] as String? ?? ''),
-        sourceRef: j['sourceRef'] as String?,
-      );
+  factory Expense.fromJson(Map<String, dynamic> j) {
+    final date = DateTime.tryParse(_str(j['date']));
+    if (date == null) throw const BadRecord('expense without a valid date');
+    return Expense(
+      id: _id(j) ?? (throw const BadRecord('expense without id')),
+      date: dateOnly(date),
+      description: _str(j['description']),
+      categoryId: _str(j['categoryId']),
+      amount: finiteOr(j['amount'], 0),
+      paymentModeId: _str(j['paymentModeId']),
+      type: SpendType.parse(j['type'] is String ? j['type'] as String : null),
+      notes: _str(j['notes']),
+      createdAt: DateTime.tryParse(_str(j['createdAt'])),
+      sourceRef: j['sourceRef'] is String ? j['sourceRef'] as String : null,
+    );
+  }
 }
 
 /// A row of Setup!A2:E6. Salary is the monthly take-home for that year.
@@ -177,8 +183,12 @@ class YearPlan {
 
   Map<String, dynamic> toJson() => {'year': year, 'salary': salary};
 
-  factory YearPlan.fromJson(Map<String, dynamic> j) =>
-      YearPlan(year: (j['year'] as num).toInt(), salary: (j['salary'] as num?)?.toDouble());
+  factory YearPlan.fromJson(Map<String, dynamic> j) {
+    final year = _int(j['year'], -1);
+    if (year < 1900 || year > 2200) throw const BadRecord('year plan without a valid year');
+    final s = j['salary'];
+    return YearPlan(year: year, salary: s == null ? null : finiteOr(s, 0));
+  }
 }
 
 /// Resolved budget for a year, after projection and the 50/30/20 split.
@@ -212,10 +222,13 @@ class BudgetSplit {
   factory BudgetSplit.fromJson(Map<String, dynamic>? j) => j == null
       ? const BudgetSplit()
       : BudgetSplit(
-          needs: (j['needs'] as num?)?.toDouble() ?? 50,
-          wants: (j['wants'] as num?)?.toDouble() ?? 30,
-          savings: (j['savings'] as num?)?.toDouble() ?? 20,
+          needs: finiteOr(j['needs'], 50, max: 100),
+          wants: finiteOr(j['wants'], 30, max: 100),
+          savings: finiteOr(j['savings'], 20, max: 100),
         );
+
+  bool get isValid =>
+      [needs, wants, savings].every((v) => v.isFinite && v >= 0 && v <= 100) && (needs + wants + savings - 100).abs() < .5;
 }
 
 class AppSettings {
@@ -283,15 +296,44 @@ class AppSettings {
   factory AppSettings.fromJson(Map<String, dynamic>? j) => j == null
       ? const AppSettings()
       : AppSettings(
-          weeklyLimit: (j['weeklyLimit'] as num?)?.toDouble() ?? 10000,
-          currencySymbol: j['currencySymbol'] as String? ?? '₹',
-          growthRate: (j['growthRate'] as num?)?.toDouble() ?? 10,
-          split: BudgetSplit.fromJson((j['split'] as Map?)?.cast<String, dynamic>()),
-          themeMode: j['themeMode'] as String? ?? 'system',
-          seedColor: (j['seedColor'] as num?)?.toInt() ?? 0xFF6750A4,
-          designStyle: j['designStyle'] as String? ?? 'auto',
-          onboarded: j['onboarded'] as bool? ?? false,
+          weeklyLimit: finiteOr(j['weeklyLimit'], 10000),
+          currencySymbol: const {'₹', '\$', '€', '£', '¥'}.contains(j['currencySymbol']) ? j['currencySymbol'] as String : '₹',
+          growthRate: finiteOr(j['growthRate'], 10, max: 100),
+          split: j['split'] is Map ? BudgetSplit.fromJson((j['split'] as Map).cast<String, dynamic>()) : const BudgetSplit(),
+          themeMode: const {'system', 'light', 'dark'}.contains(j['themeMode']) ? j['themeMode'] as String : 'system',
+          seedColor: _int(j['seedColor'], 0xFF6750A4),
+          designStyle: _str(j['designStyle'], 'auto'),
+          onboarded: j['onboarded'] is bool ? j['onboarded'] as bool : false,
         );
+
+  /// False for values the app can't store or chart (security audit #1, #2).
+  bool get isValid =>
+      weeklyLimit.isFinite &&
+      weeklyLimit >= 0 &&
+      weeklyLimit <= kMaxAmount &&
+      growthRate.isFinite &&
+      growthRate >= 0 &&
+      growthRate <= 100 &&
+      split.isValid;
+}
+
+// ------------------------------------------------- safe JSON readers
+// Stored data can come from older builds, a half-written file or a cloud
+// document; these never throw (security audit #3).
+String _str(Object? v, [String fallback = '']) => v is String ? v : fallback;
+int _int(Object? v, int fallback) => v is num && v.isFinite ? v.toInt() : fallback;
+String? _id(Map<String, dynamic> j) {
+  final v = j['id'];
+  return v is String && v.isNotEmpty ? v : null;
+}
+
+/// Thrown by `fromJson` for a record that can't be used at all (no id, no
+/// date). Repositories skip such records instead of failing the whole list.
+class BadRecord implements Exception {
+  const BadRecord(this.reason);
+  final String reason;
+  @override
+  String toString() => 'BadRecord: $reason';
 }
 
 String dateKey(DateTime d) =>

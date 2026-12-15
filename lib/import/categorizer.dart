@@ -15,8 +15,12 @@ class Categorizer {
     final counts = <String, Map<String, int>>{};
     final overall = <String, int>{};
     for (final e in history) {
-      if (category(e.categoryId) == null) continue;
-      overall[e.categoryId] = (overall[e.categoryId] ?? 0) + 1;
+      final cat = category(e.categoryId);
+      if (cat == null) continue;
+      // The fallback for unknown payees is a spending category: an unknown
+      // UPI / card payment is almost never a saving, and counting savings
+      // here made every unmatched import snowball into the savings bucket.
+      if (cat.type != SpendType.saving) overall[e.categoryId] = (overall[e.categoryId] ?? 0) + 1;
       for (final k in {merchantKey(e.description), ..._tokens(e.description)}) {
         if (k.isEmpty) continue;
         (counts[k] ??= {})[e.categoryId] = (counts[k]![e.categoryId] ?? 0) + 1;

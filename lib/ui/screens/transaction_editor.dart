@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/seed.dart';
+import '../../logic/validation.dart';
 import '../../models/models.dart';
 import '../../state/finance_store.dart';
 import '../format.dart';
@@ -88,7 +89,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
       date: _date,
       description: _desc!.text.trim(),
       categoryId: _categoryId!,
-      amount: double.parse(_amount.text.replaceAll(',', '')),
+      amount: parseNumberInput(_amount.text) ?? 0,
       paymentModeId: _modeId!,
       type: _type,
       notes: _notes.text.trim(),
@@ -152,7 +153,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
               controller: _amount,
               autofocus: !_editing,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(16)],
               style: t.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: typeColor(_type, cs)),
               decoration: InputDecoration(
                 prefixText: '${fmt.symbol} ',
@@ -161,7 +162,7 @@ class _ExpenseEditorState extends State<ExpenseEditor> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               ),
               validator: (v) {
-                final n = double.tryParse((v ?? '').replaceAll(',', ''));
+                final n = parseNumberInput(v);
                 if (n == null || n <= 0) return 'Enter an amount greater than 0';
                 return null;
               },

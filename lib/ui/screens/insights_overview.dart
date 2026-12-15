@@ -12,6 +12,7 @@ import '../design/tokens.dart';
 import '../format.dart';
 import 'home_screen.dart' show DateFormatCache;
 import 'insights_screen.dart';
+import 'spend_calendar.dart';
 
 enum InsightRange { week, month, year }
 
@@ -196,6 +197,9 @@ class _InsightsOverviewState extends State<InsightsOverview> {
         const SizedBox(height: 18),
         BarChart(key: ValueKey('chart-$_range'), data: d, symbol: sym),
         const SizedBox(height: 26),
+        // Calendar right under the chart; tap a month to open that month.
+        const Rise(delay: Duration(milliseconds: 250), child: SpendCalendar()),
+        const SizedBox(height: 26),
         Rise(
           key: ValueKey('penny-$_range'),
           delay: const Duration(milliseconds: 400),
@@ -217,7 +221,7 @@ class _InsightsOverviewState extends State<InsightsOverview> {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const Scaffold(body: InsightsScreen())),
               ),
-              child: const Text('Weekly table, daily spend & calendar'),
+              child: const Text('Weekly table & daily spend'),
             ),
           ),
         ),

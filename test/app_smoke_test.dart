@@ -5,7 +5,9 @@ import 'package:money_tracker/app.dart';
 import 'package:money_tracker/auth/auth_service.dart';
 import 'package:money_tracker/state/finance_store.dart';
 import 'package:money_tracker/ui/design/motion.dart';
+import 'package:money_tracker/ui/format.dart';
 import 'package:money_tracker/ui/screens/home_shell.dart';
+import 'package:money_tracker/ui/screens/spend_calendar.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,6 +53,27 @@ void main() {
         await tester.tap(find.text(r));
         await settle();
       }
+      // Calendar under the chart: tap this month to open its page.
+      expect(find.text('Calendar'), findsOneWidget);
+      final now = DateTime.now();
+      final monthTile = find.byWidgetPredicate((w) =>
+          w is MtPress && (w.semanticLabel ?? '').startsWith('${Fmt.monthShort.format(now)} ${now.year},'));
+      await tester.scrollUntilVisible(monthTile, 300, scrollable: find.byType(Scrollable).first);
+      // Centre it so the floating nav bar doesn't cover the tap.
+      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(monthTile), alignment: .5));
+      await settle();
+      await tester.tap(monthTile);
+      await settle();
+      expect(find.byType(MonthDetailScreen), findsOneWidget);
+      expect(find.text(Fmt.month.format(DateTime(now.year, now.month))), findsWidgets);
+      expect(find.text('All expenses'), findsOneWidget);
+      // Tap the 1st of the month to filter to that day.
+      await tester.tap(find.byWidgetPredicate((w) =>
+          w is MtPress && (w.semanticLabel ?? '').startsWith(Fmt.dayFull.format(DateTime(now.year, now.month, 1)))));
+      await settle();
+      expect(find.text('Show all'), findsOneWidget);
+      await tester.pageBack();
+      await settle();
       await tester.tap(nav('Plan'));
       await settle();
       expect(find.text('Your plan'), findsOneWidget);

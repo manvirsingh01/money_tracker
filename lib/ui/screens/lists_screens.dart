@@ -154,6 +154,12 @@ class CategoriesScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, SpendCategory c) async {
     final store = context.read<FinanceStore>();
+    // Keep at least one category: without one the Add sheet has nothing to
+    // pick and imports can't be sorted (security audit #10).
+    if (store.categories.length <= 1) {
+      toast(context, 'Keep at least one category. Add another before deleting this one.');
+      return;
+    }
     final used = store.usageOfCategory(c.id);
     if (used > 0) {
       final others = store.categories.where((x) => x.id != c.id).toList();
@@ -238,6 +244,10 @@ class PaymentModesScreen extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, PaymentMode m) async {
     final store = context.read<FinanceStore>();
+    if (store.paymentModes.length <= 1) {
+      toast(context, 'Keep at least one payment mode. Add another before deleting this one.');
+      return;
+    }
     final used = store.usageOfPaymentMode(m.id);
     if (used > 0) {
       final others = store.paymentModes.where((x) => x.id != m.id).toList();

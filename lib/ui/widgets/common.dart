@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/models.dart';
 import '../../state/finance_store.dart';
 import '../format.dart';
 import '../theme.dart';
@@ -433,5 +434,27 @@ class Appear extends StatelessWidget {
       ),
       child: child,
     );
+  }
+}
+
+/// Input filter for money / percentage fields: digits and one decimal point,
+/// at most 13 characters. Blocks pasted text such as `NaN` or `1e400`
+/// (security audit #1).
+final kAmountFormatters = <TextInputFormatter>[
+  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+  LengthLimitingTextInputFormatter(13),
+];
+
+/// Saves settings and tells the user if that failed (invalid value or a
+/// storage error), instead of failing silently (security audit #2).
+Future<bool> saveSettingsOrToast(BuildContext context, AppSettings s) async {
+  try {
+    await context.read<FinanceStore>().saveSettings(s);
+    return true;
+  } catch (e) {
+    if (context.mounted) {
+      toast(context, e is ArgumentError ? 'That value isn\'t valid, nothing was changed.' : 'Could not save. Please try again.');
+    }
+    return false;
   }
 }

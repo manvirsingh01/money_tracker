@@ -1,11 +1,58 @@
 rules_version = '2';
-// Each signed-in user can only read and write their own tree: users/{uid}/...
+// Penny: each signed-in user can only read and write their own tree,
+// users/{uid}/..., and only in the shapes the app writes (security audit #7).
+// Deploy with:  firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // Finite, non-negative and below ₹100 billion. NaN fails every comparison.
+    function isAmount(v) {
+      return v is number && v >= 0 && v <= 100000000000;
+    }
+    function isText(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function idMatches(docId) {
+      return request.resource.data.id == docId && isText(docId, 128);
+    }
+
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-      match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['settings'])
+        && (!('settings' in request.resource.data) || request.resource.data.settings is map);
+
+      match /expenses/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && idMatches(id)
+          && isAmount(request.resource.data.amount)
+          && isText(request.resource.data.date, 10)
+          && isText(request.resource.data.description, 500)
+          && isText(request.resource.data.notes, 2000)
+          && isText(request.resource.data.categoryId, 128)
+          && isText(request.resource.data.paymentModeId, 128);
+      }
+
+      match /categories/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && idMatches(id) && isText(request.resource.data.name, 100);
+      }
+
+      match /paymentModes/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && idMatches(id) && isText(request.resource.data.name, 100);
+      }
+
+      match /yearPlans/{year} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.year is int
+          && string(request.resource.data.year) == year
+          && (request.resource.data.salary == null || isAmount(request.resource.data.salary));
       }
     }
   }

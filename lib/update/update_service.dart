@@ -68,8 +68,8 @@ class UpdateService {
       return AppUpdate(
         version: latest,
         notes: (json['body'] as String? ?? '').trim(),
-        downloadUrl: pick?['browser_download_url'] as String?,
-        pageUrl: json['html_url'] as String? ?? 'https://github.com/$kGithubRepo/releases/latest',
+        downloadUrl: trustedDownload(pick?['browser_download_url']),
+        pageUrl: trustedPage(json['html_url']),
       );
     } catch (_) {
       return null;
@@ -129,7 +129,29 @@ class UpdateService {
 
   /// Opens the APK link; the browser downloads it and Android offers to install.
   static Future<void> download(AppUpdate u) =>
-      launchUrl(Uri.parse(u.downloadUrl ?? u.pageUrl), mode: LaunchMode.externalApplication);
+      launchUrl(Uri.parse(trustedDownload(u.downloadUrl) ?? trustedPage(u.pageUrl)), mode: LaunchMode.externalApplication);
+
+  /// Only APK links from this repo's own GitHub releases are ever opened
+  /// (security audit #8). A tampered API response pointing elsewhere is
+  /// ignored and the release page is opened instead. Android also refuses to
+  /// install an update that isn't signed with Penny's release key.
+  static String? trustedDownload(Object? url) {
+    if (url is! String) return null;
+    final u = Uri.tryParse(url);
+    if (u == null || u.scheme != 'https' || u.host != 'github.com' || u.userInfo.isNotEmpty || u.hasPort) return null;
+    final prefix = '/$kGithubRepo/releases/download/';
+    if (!u.path.startsWith(prefix) || u.path.contains('..') || !u.path.toLowerCase().endsWith('.apk')) return null;
+    return u.toString();
+  }
+
+  static String trustedPage(Object? url) {
+    final fallback = 'https://github.com/$kGithubRepo/releases/latest';
+    if (url is! String) return fallback;
+    final u = Uri.tryParse(url);
+    if (u == null || u.scheme != 'https' || u.host != 'github.com' || u.userInfo.isNotEmpty || u.hasPort) return fallback;
+    if (!u.path.startsWith('/$kGithubRepo/releases') || u.path.contains('..')) return fallback;
+    return u.toString();
+  }
 
   static String _clean(String tag) => tag.trim().replaceFirst(RegExp(r'^[vV]'), '').split('+').first;
 

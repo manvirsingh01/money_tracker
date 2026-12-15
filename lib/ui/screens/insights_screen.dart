@@ -15,7 +15,7 @@ import '../widgets/common.dart';
 import '../widgets/expense_tile.dart';
 import 'transaction_editor.dart';
 
-enum InsightView { weekly, monthly, calendar }
+enum InsightView { weekly, monthly }
 
 /// Weekly Analysis, Monthly Analysis and Yearly Calendar tabs of the template.
 class InsightsScreen extends StatefulWidget {
@@ -31,7 +31,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final ios = isCupertino(context);
-    const labels = {InsightView.weekly: 'Weekly', InsightView.monthly: 'Monthly', InsightView.calendar: 'Calendar'};
+    const labels = {InsightView.weekly: 'Weekly', InsightView.monthly: 'Monthly'};
     final selector = ios
         ? CupertinoSlidingSegmentedControl<InsightView>(
             groupValue: _view,
@@ -42,7 +42,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
             segments: const [
               ButtonSegment(value: InsightView.weekly, label: Text('Weekly'), icon: Icon(Icons.view_week_rounded)),
               ButtonSegment(value: InsightView.monthly, label: Text('Monthly'), icon: Icon(Icons.bar_chart_rounded)),
-              ButtonSegment(value: InsightView.calendar, label: Text('Calendar'), icon: Icon(Icons.grid_view_rounded)),
             ],
             selected: {_view},
             showSelectedIcon: false,
@@ -70,7 +69,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
               child: switch (_view) {
                 InsightView.weekly => const WeeklyView(key: ValueKey('w')),
                 InsightView.monthly => const MonthlyView(key: ValueKey('m')),
-                InsightView.calendar => const CalendarView(key: ValueKey('c')),
               },
             ),
           ),
@@ -609,137 +607,4 @@ Future<void> showDaySheet(BuildContext context, DateTime day) {
       }),
     ),
   );
-}
-
-// ============================================================== CALENDAR
-
-/// GitHub-style heatmap of daily spend for the whole year
-/// (the template's Yearly Calendar tab).
-class CalendarView extends StatefulWidget {
-  const CalendarView({super.key});
-
-  @override
-  State<CalendarView> createState() => _CalendarViewState();
-}
-
-class _CalendarViewState extends State<CalendarView> {
-  int _year = DateTime.now().year;
-
-  @override
-  Widget build(BuildContext context) {
-    final store = context.watch<FinanceStore>();
-    final fmt = context.fmt;
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final heat = yearHeat(_year, store.expenses);
-    final values = heat.values.toList()..sort();
-    // Use the 90th percentile as "max" so one huge rent day doesn't wash out the rest.
-    final hi = values.isEmpty ? 1.0 : values[(values.length * .9).floor().clamp(0, values.length - 1)];
-    final total = values.fold<double>(0, (a, b) => a + b);
-
-    Color colorFor(double v) {
-      if (v <= 0) return cs.surfaceContainerHighest;
-      final x = (v / hi).clamp(0.0, 1.0);
-      return Color.lerp(cs.primary.withValues(alpha: .25), cs.primary, x)!;
-    }
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Center(child: MonthSwitcher(month: DateTime(_year), yearOnly: true, onChanged: (d) => setState(() => _year = d.year))),
-      const SizedBox(height: 12),
-      Row(children: [
-        Expanded(child: _Kpi(label: 'Spent in $_year', value: fmt.compact(total), icon: Icons.calendar_today_rounded)),
-        const SizedBox(width: 8),
-        Expanded(child: _Kpi(label: 'Days with spend', value: '${heat.length}', icon: Icons.local_fire_department_rounded)),
-      ]),
-      const SizedBox(height: 12),
-      LayoutBuilder(builder: (context, c) {
-        final cols = c.maxWidth > 700 ? 4 : (c.maxWidth > 460 ? 3 : 2);
-        return GridView.count(
-          crossAxisCount: cols,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: .95,
-          children: [
-            for (var m = 1; m <= 12; m++)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(Fmt.monthShort.format(DateTime(_year, m)), style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Expanded(child: _MonthGrid(year: _year, month: m, heat: heat, colorFor: colorFor)),
-                  ]),
-                ),
-              ),
-          ],
-        );
-      }),
-      const SizedBox(height: 12),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text('Less', style: t.labelSmall),
-        const SizedBox(width: 6),
-        for (final f in [0.0, .25, .5, .75, 1.0])
-          Container(
-            width: 16,
-            height: 16,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            decoration: BoxDecoration(color: colorFor(f * hi), borderRadius: BorderRadius.circular(4)),
-          ),
-        const SizedBox(width: 6),
-        Text('More', style: t.labelSmall),
-      ]),
-    ]);
-  }
-}
-
-class _MonthGrid extends StatelessWidget {
-  const _MonthGrid({required this.year, required this.month, required this.heat, required this.colorFor});
-  final int year;
-  final int month;
-  final Map<DateTime, double> heat;
-  final Color Function(double) colorFor;
-
-  @override
-  Widget build(BuildContext context) {
-    final first = DateTime(year, month);
-    final days = DateTime(year, month + 1, 0).day;
-    final lead = first.weekday - 1; // Monday first, like the template
-    final cells = lead + days;
-    final weeks = (cells / 7).ceil();
-    final today = dateOnly(DateTime.now());
-    final cs = Theme.of(context).colorScheme;
-    return LayoutBuilder(builder: (context, c) {
-      final size = math.min(c.maxWidth / weeks, c.maxHeight / 7) - 2;
-      return Row(children: [
-        for (var w = 0; w < weeks; w++)
-          Column(children: [
-            for (var d = 0; d < 7; d++)
-              Builder(builder: (context) {
-                final idx = w * 7 + d - lead;
-                if (idx < 0 || idx >= days) return SizedBox(width: size + 2, height: size + 2);
-                final date = DateTime(year, month, idx + 1);
-                final v = heat[date] ?? 0;
-                return Tooltip(
-                  message: '${Fmt.day.format(date)}: ${context.fmt.money(v)}',
-                  child: GestureDetector(
-                    onTap: () => showDaySheet(context, date),
-                    child: Container(
-                      width: size,
-                      height: size,
-                      margin: const EdgeInsets.all(1),
-                      decoration: BoxDecoration(
-                        color: colorFor(v),
-                        borderRadius: BorderRadius.circular(size * .3),
-                        border: date == today ? Border.all(color: cs.tertiary, width: 2) : null,
-                      ),
-                    ),
-                  ),
-                );
-              }),
-          ]),
-      ]);
-    });
-  }
 }

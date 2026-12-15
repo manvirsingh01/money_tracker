@@ -130,17 +130,36 @@ class ProfileScreen extends StatelessWidget {
             delay: const Duration(milliseconds: 240),
             child: _Group(children: [
               _Row(google ? 'Sign out' : 'Leave guest mode', null, () async {
-                final ok = await confirm(
-                  context,
-                  title: google ? 'Sign out?' : 'Leave guest mode?',
-                  message: google
-                      ? 'Your data stays in your Google account.'
-                      : 'Your guest data stays on this phone and comes back if you continue as guest again.',
-                  action: google ? 'Sign out' : 'Leave',
+                if (google) {
+                  final ok = await confirm(
+                    context,
+                    title: 'Sign out?',
+                    message: 'Your data stays in your Google account.',
+                    action: 'Sign out',
+                  );
+                  if (!ok || !context.mounted) return;
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                  await auth.signOut();
+                  return;
+                }
+                final choice = await showAdaptiveDialog<String>(
+                  context: context,
+                  builder: (ctx) => AlertDialog.adaptive(
+                    title: const Text('Leave guest mode?'),
+                    content: const Text(
+                      'Guest data is kept only on this phone. Keep it if you will come back as guest, '
+                      'or erase it so nobody else using this phone can see it.',
+                    ),
+                    actions: [
+                      adaptiveAction(ctx, label: 'Cancel', onPressed: () => Navigator.pop(ctx)),
+                      adaptiveAction(ctx, label: 'Erase & leave', destructive: true, onPressed: () => Navigator.pop(ctx, 'erase')),
+                      adaptiveAction(ctx, label: 'Keep & leave', onPressed: () => Navigator.pop(ctx, 'keep')),
+                    ],
+                  ),
                 );
-                if (!ok || !context.mounted) return;
+                if (choice == null || !context.mounted) return;
                 Navigator.of(context).popUntil((r) => r.isFirst);
-                await auth.signOut();
+                await auth.signOut(eraseGuestData: choice == 'erase');
               }, color: t.coral),
             ]),
           ),

@@ -8,8 +8,10 @@ class Fmt {
   late final NumberFormat _money2 = NumberFormat.currency(symbol: symbol, decimalDigits: 2);
   late final NumberFormat _compact = NumberFormat.compactCurrency(symbol: symbol, decimalDigits: 0);
 
-  String money(num v) => (v % 1 == 0 ? _money : _money2).format(v);
-  String compact(num v) => v.abs() < 10000 ? _money.format(v) : _compact.format(v);
+  // Non-finite values (never stored now, but be safe) show as 0 instead of
+  // throwing inside a build method (security audit #11).
+  String money(num v) => !v.isFinite ? _money.format(0) : (v % 1 == 0 ? _money : _money2).format(v);
+  String compact(num v) => !v.isFinite ? _money.format(0) : (v.abs() < 10000 ? _money.format(v) : _compact.format(v));
 
   static final month = DateFormat('MMMM yyyy');
   static final monthShort = DateFormat('MMM');
