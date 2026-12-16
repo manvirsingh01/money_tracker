@@ -94,11 +94,23 @@ class PersonChip extends StatelessWidget {
   }
 }
 
-/// "+ ₹612" in green when someone owes me, "− ₹410" in coral when I owe.
+enum BalanceView {
+  /// A person's net in a group: "gets ₹612" / "owes ₹410".
+  net,
+
+  /// A friend's balance with me: "owes you ₹612" / "you owe ₹410".
+  friend,
+
+  /// My own net: "you get ₹612" / "you owe ₹410".
+  mine,
+}
+
+/// Green when money comes to me (or the person), coral when it goes out.
 class BalanceText extends StatelessWidget {
-  const BalanceText(this.paise, {super.key, this.style});
+  const BalanceText(this.paise, {super.key, this.style, this.view = BalanceView.net});
   final int paise;
   final TextStyle? style;
+  final BalanceView view;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +118,11 @@ class BalanceText extends StatelessWidget {
     final base = style ?? MtText.amount(t.ink);
     if (paise == 0) return Text('settled', style: base.copyWith(color: t.muted, fontWeight: FontWeight.w600));
     return Text(
-      paise > 0 ? 'gets ${money(context, paise)}' : 'owes ${money(context, -paise)}',
+      switch (view) {
+        BalanceView.net => paise > 0 ? 'gets ${money(context, paise)}' : 'owes ${money(context, -paise)}',
+        BalanceView.friend => paise > 0 ? 'owes you ${money(context, paise)}' : 'you owe ${money(context, -paise)}',
+        BalanceView.mine => paise > 0 ? 'you get ${money(context, paise)}' : 'you owe ${money(context, -paise)}',
+      },
       style: base.copyWith(color: paise > 0 ? t.save : t.coral),
     );
   }

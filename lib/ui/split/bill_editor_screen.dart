@@ -300,7 +300,7 @@ class _BillEditorScreenState extends State<BillEditorScreen> {
     final candidates = <String>{..._people, if (_group == null) ...sp.frequent.take(8).map((f) => f.id)}.toList();
 
     InputDecoration dec(String label, {String? prefix, String? hint}) =>
-        InputDecoration(labelText: label, prefixText: prefix, hintText: hint, isDense: true, border: const OutlineInputBorder());
+        InputDecoration(labelText: label, prefixText: prefix, hintText: hint, isDense: true, counterText: '', border: const OutlineInputBorder());
     final symbol = fin.settings.currencySymbol;
 
     return Scaffold(
@@ -415,18 +415,17 @@ class _BillEditorScreenState extends State<BillEditorScreen> {
 
               // ---------------------------------------------------- method
               const SplitSection('How to split?'),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SegmentedButton<SplitMethod>(
-                  showSelectedIcon: false,
-                  segments: [for (final m in SplitMethod.values) ButtonSegment(value: m, label: Text(m.label))],
-                  selected: {_method},
-                  onSelectionChanged: (s) => setState(() {
-                    _method = s.first;
-                    if (_method == SplitMethod.items && _items.isEmpty) _items.add(_ItemRow(who: _people));
-                  }),
-                ),
-              ),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final m in SplitMethod.values)
+                  ChoiceChip(
+                    label: Text(m.label),
+                    selected: _method == m,
+                    onSelected: (_) => setState(() {
+                      _method = m;
+                      if (_method == SplitMethod.items && _items.isEmpty) _items.add(_ItemRow(who: _people));
+                    }),
+                  ),
+              ]),
               const SizedBox(height: 12),
               if (_method == SplitMethod.items) ..._itemsEditor(context, dec, symbol) else ..._valuesEditor(context, dec, symbol),
 
